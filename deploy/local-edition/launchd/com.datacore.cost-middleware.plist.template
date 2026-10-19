@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  launchd user-agent definition for the Datacore Local Edition
+  cost-optimization middleware (LiteLLM sidecar).
+
+  P0-5 from the product-readiness roadmap. Replaces the prior
+  nohup-background-process posture with proper supervision:
+    - KeepAlive restarts the middleware on crash
+    - Stdout / Stderr captured to user log dir
+    - Process visible via `launchctl list | grep datacore`
+    - Survives reboots automatically
+
+  Template — install via deploy/local-edition/launchd/install-launchd.sh
+  which substitutes the {{BUNDLE_DIR}} and {{BUN_BIN}} placeholders
+  with the active install paths.
+
+  Manual install (if you know what you're doing):
+    1. Replace {{BUNDLE_DIR}} with the absolute path to your install
+       (e.g. /Users/you/Applications/datacore-local/current)
+    2. Replace {{BUN_BIN}} with the absolute path to bun
+       (e.g. /Users/you/.bun/bin/bun)
+    3. Replace {{HOME_DIR}} with your $HOME
+    4. Replace {{BUN_BIN_DIR}} with the directory containing bun
+    5. Replace {{LOG_DIR}} with the absolute log directory path
+    6. Copy to ~/Library/LaunchAgents/com.datacore.cost-middleware.plist
+    7. launchctl load -w ~/Library/LaunchAgents/com.datacore.cost-middleware.plist
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.datacore.cost-middleware</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-c</string>
+    <string>set -a; source {{BUNDLE_DIR}}/.env; source {{BUNDLE_DIR}}/generated/azure-cli.env; set +a; export DATACORE_COST_MIDDLEWARE_STATE_DIR="${DATACORE_COST_MIDDLEWARE_STATE_DIR:-$DATACORE_HOME/cost-middleware}"; export DATACORE_COST_MIDDLEWARE_USAGE_LOG_PATH="${DATACORE_COST_MIDDLEWARE_USAGE_LOG_PATH:-$DATACORE_HOME/llm-usage.jsonl}"; mkdir -p "$DATACORE_COST_MIDDLEWARE_STATE_DIR"; exec {{BUN_BIN}} {{BUNDLE_DIR}}/support/litellm-cost-middleware.js</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>DATACORE_LOCAL_BUNDLE_DIR</key>
+    <string>{{BUNDLE_DIR}}</string>
+    <key>HOME</key>
+    <string>{{HOME_DIR}}</string>
+    <key>PATH</key>
+    <string>{{BUN_BIN_DIR}}:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+  </dict>
+
+  <key>WorkingDirectory</key>
+  <string>{{BUNDLE_DIR}}</string>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+    <key>Crashed</key>
+    <true/>
+  </dict>
+
+  <key>StandardOutPath</key>
+  <string>{{LOG_DIR}}/cost-middleware.out.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>{{LOG_DIR}}/cost-middleware.err.log</string>
+
+  <key>ProcessType</key>
+  <string>Background</string>
+
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+</dict>
+</plist>

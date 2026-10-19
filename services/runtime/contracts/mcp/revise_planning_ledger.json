@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/revise_planning_ledger.json",
+  "title": "MCP tool: revise_planning_ledger",
+  "name": "revise_planning_ledger",
+  "description": "Append a ledger_revise event through the Runtime planning-ledger surface. Context must include ledger_id, revision (positive integer), and rationale; see Runtime event-schemas/ledger_revise.json for the authoritative envelope contract.",
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "source",
+      "content",
+      "context"
+    ],
+    "properties": {
+      "project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1
+      },
+      "context": {
+        "type": "object",
+        "required": [
+          "ledger_id",
+          "revision",
+          "rationale"
+        ],
+        "properties": {
+          "ledger_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "event_id",
+      "timestamp",
+      "project",
+      "source",
+      "type",
+      "content"
+    ],
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "timestamp": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "type": {
+        "type": "string",
+        "minLength": 1
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1
+      },
+      "context": {
+        "type": "object"
+      }
+    },
+    "additionalProperties": false
+  }
+}

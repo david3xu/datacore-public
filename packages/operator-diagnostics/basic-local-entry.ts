@@ -1,0 +1,10 @@
+export { assertMcpToolsAvailable } from "./src/local-entry/mcp-surface-check.ts";
+export { discoverFrontDoorCredentials } from "./src/local-entry/discover-front-door-credentials.ts";
+export { main as connectClaudeCodeMain } from "./src/local-entry/connect-claude-code.ts";
+export { main as doctorMain } from "./src/local-entry/doctor.ts";
+export { proofRunMain } from "./src/local-entry/proof-run.ts";
+export { main as setupMain } from "./src/local-entry/setup.ts";
+export { main as statusMain } from "./src/local-entry/status-main.ts";
+export type { AssertMcpToolsAvailableResult } from "./src/local-entry/mcp-surface-check.ts";
+export { findFrontDoorCredentialRoleSpec, FRONT_DOOR_CREDENTIAL_ROLES } from "./src/local-entry/credential-roles.ts";
+export type { FrontDoorCredentialRole } from "./src/local-entry/credential-roles.ts";

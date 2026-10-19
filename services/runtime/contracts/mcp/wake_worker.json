@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/wake_worker.json",
+  "title": "MCP tool: wake_worker",
+  "name": "wake_worker",
+  "description": "Thin front-door wrapper that records continue or delegate intent for Coordinator wake/routing and returns current team state.",
+  "input_schema": {
+    "type": "object",
+    "required": ["source", "task_id"],
+    "properties": {
+      "content": { "type": "string", "minLength": 1 },
+      "project": { "type": "string", "minLength": 1 },
+      "requested_assigned_to": { "type": "string", "minLength": 1 },
+      "response_mode": {
+        "type": "string",
+        "enum": ["full", "compact"],
+        "description": "Optional response projection for task_team_state. Defaults to full."
+      },
+      "source": { "type": "string", "minLength": 1 },
+      "task_id": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["action_request", "front_door_action", "task_team_state"],
+    "properties": {
+      "action_request": { "type": "object" },
+      "front_door_action": { "type": "string", "const": "wake_worker" },
+      "task_team_state": { "type": "object" },
+      "dispatch_preflight": {
+        "type": "object",
+        "description": "Coordinator-capability preflight per ADR 0021. Optional in phase A; will move to required in phase B once at least one minor release ships with the field.",
+        "required": ["status", "checked_at"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ok", "blocked", "unknown"]
+          },
+          "reason": { "type": "string" },
+          "remediation": { "type": "string" },
+          "checked_at": { "type": "string", "format": "date-time" },
+          "projection_version": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "worker_launcher_preflight": {
+        "type": "object",
+        "description": "Host worker launcher liveness preflight. Returned for projects enabled by DATACORE_WORKER_LAUNCHER_PREFLIGHT_GATE_PROJECTS; defaults to all projects.",
+        "required": ["status", "checked_at", "eligible_worker_count", "live_worker_count"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ok", "blocked"]
+          },
+          "checked_at": { "type": "string", "format": "date-time" },
+          "eligible_worker_count": { "type": "number" },
+          "live_worker_count": { "type": "number" },
+          "reason": { "type": "string" },
+          "remediation": { "type": "string" },
+          "remediation_details": { "type": "object" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  }
+}

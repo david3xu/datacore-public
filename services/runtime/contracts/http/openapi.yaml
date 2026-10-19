@@ -1,0 +1,2712 @@
+openapi: 3.1.0
+info:
+  title: Datacore HTTP API
+  version: 0.1.77
+servers:
+  - url: http://localhost:43123
+paths:
+  /health:
+    get:
+      summary: Liveness probe
+      responses:
+        "200":
+          description: Runtime is alive
+  /ready:
+    get:
+      summary: Readiness probe
+      responses:
+        "200":
+          description: Runtime is ready
+          content:
+            application/json:
+              schema:
+                $ref: "./ready-status.json"
+        "503":
+          description: Dependency health failed
+          content:
+            application/json:
+              schema:
+                $ref: "./ready-status.json"
+  /version:
+    get:
+      summary: Runtime version probe
+      description: Lightweight unauthenticated version endpoint for MCP clients and operators that need build identity without running dependency readiness checks.
+      responses:
+        "200":
+          description: Runtime version identity.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - service
+                  - version
+                properties:
+                  service:
+                    type: string
+                    const: datacore
+                  version:
+                    type: string
+  /metrics:
+    get:
+      summary: Prometheus-style metrics snapshot
+      description: |
+        Text exposition of current operational counters. Snapshot-style — every
+        metric is a gauge queried at request time. Unauthenticated so that a
+        Prometheus scrape job can hit it without a per-job credential. Pair
+        with `/ready` for the same fields in JSON form when you need them
+        from a non-Prometheus client.
+      responses:
+        "200":
+          description: Prometheus text exposition format.
+          content:
+            text/plain; version=0.0.4:
+              schema:
+                type: string
+  /mcp:
+    get:
+      summary: Streamable HTTP event stream for Datacore MCP clients
+      description: |
+        Authenticated SSE stream used by Streamable HTTP MCP clients after
+        JSON-RPC initialize. v1 emits keepalive comments only; server-initiated
+        notifications are reserved for a later slice.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      responses:
+        "200":
+          description: Open SSE channel for the MCP session.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      summary: Streamable HTTP endpoint for Datacore MCP tools
+      description: |
+        Accepts JSON-RPC 2.0 requests for MCP initialize, tools/list, and
+        tools/call. Canonical MCP tool schemas live under `contracts/mcp/`.
+        Forwarded-identity auth failures are HTTP 403; tool-scope failures
+        inside `tools/call` are returned as MCP tool errors in a 200 response.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: JSON-RPC 2.0 request envelope for the Datacore MCP transport.
+      responses:
+        "200":
+          description: MCP JSON-RPC response
+          content:
+            application/json:
+              schema:
+                type: object
+                description: JSON-RPC 2.0 response envelope.
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/auth/resolve:
+    get:
+      summary: Resolve the authenticated Runtime identity for the supplied bearer token
+      description: |
+        Validates the caller's bearer token through the same Runtime auth boundary used
+        by the rest of the HTTP surface and returns the resolved authenticated/effective
+        agent identity plus scopes. Trusted proxies may supply
+        `X-Datacore-Forwarded-Agent`; that header is honored only when the bearer holds
+        the `forward_identity` scope.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      responses:
+        "200":
+          description: Authenticated identity resolved
+          content:
+            application/json:
+              schema:
+                $ref: "./auth-resolve-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/agents:
+    post:
+      summary: Mint a new agent token (C3 remote identity minting)
+      description: |
+        Creates a new agent identity and returns its bearer token. Requires the
+        caller to present a per-agent token explicitly granted the `admin`
+        scope. The transitional legacy shared key no longer carries `admin`.
+        Delegates to the same platform identity logic the `agent-create` CLI
+        command calls; this is a second, network-reachable entry point onto
+        existing agent-creation logic, not a parallel implementation of it.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./agent-create-request.json"
+      responses:
+        "201":
+          description: Agent created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [agent_id, created_at, expires_at, scopes, status, token]
+                properties:
+                  agent_id:
+                    type: string
+                  created_at:
+                    type: string
+                    format: date-time
+                  expires_at:
+                    description: >-
+                      When the token stops authenticating, or null if it never
+                      expires. Tokens with the admin scope default to 30 days.
+                    type: [string, "null"]
+                    format: date-time
+                  scopes:
+                    type: array
+                    items:
+                      type: string
+                  status:
+                    type: string
+                    const: ok
+                  token:
+                    type: string
+                additionalProperties: false
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Agent already exists
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/agents/revoke:
+    post:
+      summary: Revoke an agent token
+      description: >-
+        Token lifecycle part A. Requires the caller's identity to hold the
+        `admin` scope, like minting; an agent cannot revoke itself without it.
+        Delegates to the same platform identity logic the `agent-revoke` CLI
+        command calls. Authentication refuses a revoked token from then on.
+        The response carries no token material.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./agent-revoke-request.json"
+      responses:
+        "200":
+          description: Agent revoked
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [agent_id, created_at, revoked_at, scopes, status]
+                properties:
+                  agent_id:
+                    type: string
+                  created_at:
+                    type: string
+                    format: date-time
+                  revoked_at:
+                    type: string
+                    format: date-time
+                  scopes:
+                    type: array
+                    items:
+                      type: string
+                  status:
+                    type: string
+                    const: revoked
+                additionalProperties: false
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: Agent not found or already revoked
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/events:
+    post:
+      summary: Append one event to the log
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "../event-schemas/note.json"
+                - $ref: "../event-schemas/conversation.json"
+                - $ref: "../event-schemas/session_briefing.json"
+                - $ref: "../event-schemas/decision.json"
+                - $ref: "../event-schemas/lesson.json"
+                - $ref: "../event-schemas/question.json"
+                - $ref: "../event-schemas/answer.json"
+                - $ref: "./_generated/platform-audit-events/coordination_claimed.json"
+                - $ref: "./_generated/platform-audit-events/coordination_dispatched.json"
+                - $ref: "./_generated/platform-audit-events/coordination_failed.json"
+                - $ref: "./_generated/platform-audit-events/coordination_escalated.json"
+                - $ref: "./_generated/platform-audit-events/gateway_request_recorded.json"
+                - $ref: "./_generated/platform-audit-events/gateway_policy_denied.json"
+                - $ref: "./_generated/platform-audit-events/gateway_usage_recorded.json"
+                - $ref: "./_generated/platform-audit-events/gateway_redaction_applied.json"
+                - $ref: "../event-schemas/worker_session.json"
+                - $ref: "../event-schemas/project_register.json"
+                - $ref: "../event-schemas/doc_node.json"
+                - $ref: "../event-schemas/doc_edge.json"
+                - $ref: "../event-schemas/code_node.json"
+                - $ref: "../event-schemas/code_edge.json"
+                - $ref: "../event-schemas/bridge_edge.json"
+                - $ref: "../event-schemas/ledger_create.json"
+                - $ref: "../event-schemas/ledger_revise.json"
+                - $ref: "../event-schemas/ledger_link.json"
+                - $ref: "../event-schemas/ledger_close.json"
+                - $ref: "../event-schemas/task_start.json"
+                - $ref: "../event-schemas/task_update.json"
+                - $ref: "../event-schemas/task_review_verdict.json"
+                - $ref: "../event-schemas/task_complete.json"
+                - $ref: "../event-schemas/task_block.json"
+                - $ref: "../event-schemas/task_fail.json"
+      responses:
+        "201":
+          description: Event appended
+          content:
+            application/json:
+              schema:
+                $ref: "../event-schemas/_envelope.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+    get:
+      summary: Read recent events
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+        - in: query
+          name: project
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - in: query
+          name: since
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: until
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: source
+          schema:
+            type: string
+        - in: query
+          name: type
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Recent events
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [count, project, events]
+                properties:
+                  count:
+                    type: integer
+                    minimum: 0
+                  project:
+                    type: string
+                  events:
+                    type: array
+                    items:
+                      $ref: "../event-schemas/_envelope.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/graph/projects/register:
+    post:
+      summary: Append a project_register envelope through the supported graph write surface
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [source, content]
+              properties:
+                project:
+                  type: string
+                  minLength: 1
+                source:
+                  type: string
+                  minLength: 1
+                content:
+                  type: string
+                  minLength: 1
+                context:
+                  type: object
+              additionalProperties: false
+      responses:
+        "201":
+          description: Project graph registered
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [front_door_action, event]
+                properties:
+                  front_door_action:
+                    type: string
+                    const: register_project_graph
+                  event:
+                    type: object
+                    required: [event_id, timestamp, project, source, type, content]
+                    properties:
+                      event_id:
+                        type: string
+                        format: uuid
+                      timestamp:
+                        type: string
+                        format: date-time
+                      project:
+                        type: string
+                      source:
+                        type: string
+                      type:
+                        type: string
+                        const: project_register
+                      content:
+                        type: string
+                      context:
+                        type: object
+                    additionalProperties: false
+                additionalProperties: false
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/graph/events:
+    post:
+      summary: Append one non-envelope graph event through the supported graph write surface
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [source, type, content, context]
+              properties:
+                project:
+                  type: string
+                  minLength: 1
+                source:
+                  type: string
+                  minLength: 1
+                type:
+                  type: string
+                  enum: [doc_node, doc_edge, code_node, code_edge, bridge_edge]
+                content:
+                  type: string
+                  minLength: 1
+                context:
+                  type: object
+              additionalProperties: false
+      responses:
+        "201":
+          description: Graph event appended
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [front_door_action, event]
+                properties:
+                  front_door_action:
+                    type: string
+                    const: append_graph_event
+                  event:
+                    type: object
+                    required: [event_id, timestamp, project, source, type, content]
+                    properties:
+                      event_id:
+                        type: string
+                        format: uuid
+                      timestamp:
+                        type: string
+                        format: date-time
+                      project:
+                        type: string
+                      source:
+                        type: string
+                      type:
+                        type: string
+                        enum: [doc_node, doc_edge, code_node, code_edge, bridge_edge]
+                      content:
+                        type: string
+                      context:
+                        type: object
+                    additionalProperties: false
+                additionalProperties: false
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/graph/events/idempotent:
+    post:
+      summary: Append one non-envelope graph event idempotently through the supported graph write surface
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [project, source, type, content, context]
+              properties:
+                project:
+                  type: string
+                  minLength: 1
+                source:
+                  type: string
+                  minLength: 1
+                type:
+                  type: string
+                  enum: [doc_node, doc_edge, code_node, code_edge, bridge_edge]
+                content:
+                  type: string
+                  minLength: 1
+                context:
+                  type: object
+              additionalProperties: false
+      responses:
+        "201":
+          description: Graph event appended idempotently
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [front_door_action, event, graph_identity_key, inserted]
+                properties:
+                  front_door_action:
+                    type: string
+                    const: append_graph_event_idempotent
+                  graph_identity_key:
+                    type: string
+                    minLength: 1
+                  inserted:
+                    type: boolean
+                  event:
+                    type: object
+                    required: [event_id, timestamp, project, source, type, content]
+                    properties:
+                      event_id:
+                        type: string
+                        format: uuid
+                      timestamp:
+                        type: string
+                        format: date-time
+                      project:
+                        type: string
+                      source:
+                        type: string
+                      type:
+                        type: string
+                        enum: [doc_node, doc_edge, code_node, code_edge, bridge_edge]
+                      content:
+                        type: string
+                      context:
+                        type: object
+                    additionalProperties: false
+                additionalProperties: false
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/graph/history:
+    get:
+      summary: Read Runtime project graph event history for replay
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+        - in: query
+          name: project
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            minimum: 0
+        - in: query
+          name: since
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: until
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: source
+          schema:
+            type: string
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [project_register, doc_node, doc_edge, code_node, code_edge, bridge_edge]
+      responses:
+        "200":
+          description: Project graph history
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [count, project, events, front_door_action, history_limit, replay_offset, next_offset, has_more, possibly_truncated]
+                properties:
+                  count:
+                    type: integer
+                    minimum: 0
+                  project:
+                    type: string
+                  front_door_action:
+                    type: string
+                    const: get_project_graph_history
+                  history_limit:
+                    type: integer
+                    minimum: 1
+                  replay_offset:
+                    type: integer
+                    minimum: 0
+                  next_offset:
+                    oneOf:
+                      - type: integer
+                        minimum: 0
+                      - type: "null"
+                  has_more:
+                    type: boolean
+                  possibly_truncated:
+                    type: boolean
+                  events:
+                    type: array
+                    items:
+                      $ref: "../event-schemas/_envelope.json"
+                additionalProperties: false
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/graph/stream:
+    get:
+      summary: Stream Runtime project graph event history batches for live dashboard follow-on
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+        - in: query
+          name: project
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            minimum: 0
+        - in: query
+          name: since
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: until
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: source
+          schema:
+            type: string
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [project_register, doc_node, doc_edge, code_node, code_edge, bridge_edge]
+      responses:
+        "200":
+          description: Server-sent Runtime graph history batches for live dashboard replay handoff and follow-on updates
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/graph/gaps:
+    get:
+      summary: Read Runtime project graph coverage gaps
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+        - in: query
+          name: project
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - in: query
+          name: since
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: until
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: source
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Project graph coverage gaps
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [counts, front_door_action, gap_limit, project, unbridged_code_nodes, unbridged_doc_nodes]
+                properties:
+                  counts:
+                    type: object
+                    required: [unbridged_code_nodes, unbridged_doc_nodes]
+                    properties:
+                      unbridged_code_nodes:
+                        type: integer
+                        minimum: 0
+                      unbridged_doc_nodes:
+                        type: integer
+                        minimum: 0
+                    additionalProperties: false
+                  front_door_action:
+                    type: string
+                    const: get_project_graph_gaps
+                  gap_limit:
+                    type: integer
+                    minimum: 1
+                  project:
+                    type: string
+                  unbridged_code_nodes:
+                    type: array
+                    items:
+                      $ref: "../event-schemas/_envelope.json"
+                  unbridged_doc_nodes:
+                    type: array
+                    items:
+                      $ref: "../event-schemas/_envelope.json"
+                additionalProperties: false
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/graph/neighborhood:
+    get:
+      summary: Read one local Runtime graph neighborhood
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+        - in: query
+          name: node_id
+          required: true
+          schema:
+            type: string
+            minLength: 1
+        - in: query
+          name: project
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - in: query
+          name: since
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: until
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: source
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Project graph neighborhood
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [adjacent_edges, center, counts, front_door_action, neighbor_nodes, neighborhood_limit, node_id, project]
+                properties:
+                  adjacent_edges:
+                    type: array
+                    items:
+                      $ref: "../event-schemas/_envelope.json"
+                  center:
+                    oneOf:
+                      - $ref: "../event-schemas/_envelope.json"
+                      - type: "null"
+                  counts:
+                    type: object
+                    required: [adjacent_edges, neighbor_nodes]
+                    properties:
+                      adjacent_edges:
+                        type: integer
+                        minimum: 0
+                      neighbor_nodes:
+                        type: integer
+                        minimum: 0
+                    additionalProperties: false
+                  front_door_action:
+                    type: string
+                    const: get_project_graph_neighborhood
+                  neighbor_nodes:
+                    type: array
+                    items:
+                      $ref: "../event-schemas/_envelope.json"
+                  neighborhood_limit:
+                    type: integer
+                    minimum: 1
+                  node_id:
+                    type: string
+                  project:
+                    type: string
+                additionalProperties: false
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/graph/snapshot:
+    get:
+      summary: Read a project-scoped Runtime graph snapshot
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+        - in: query
+          name: project
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Project graph snapshot
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [bridge_edges, code_edges, code_nodes, counts, doc_edges, doc_nodes, front_door_action, possibly_truncated, project, project_register, snapshot_event_limit_per_family, snapshot_generated_at]
+                properties:
+                  bridge_edges:
+                    type: array
+                    items:
+                      $ref: "../event-schemas/_envelope.json"
+                  code_edges:
+                    type: array
+                    items:
+                      $ref: "../event-schemas/_envelope.json"
+                  code_nodes:
+                    type: array
+                    items:
+                      $ref: "../event-schemas/_envelope.json"
+                  counts:
+                    type: object
+                  doc_edges:
+                    type: array
+                    items:
+                      $ref: "../event-schemas/_envelope.json"
+                  doc_nodes:
+                    type: array
+                    items:
+                      $ref: "../event-schemas/_envelope.json"
+                  front_door_action:
+                    type: string
+                    const: get_project_graph_snapshot
+                  possibly_truncated:
+                    type: boolean
+                  project:
+                    type: string
+                  project_register:
+                    type: array
+                    items:
+                      $ref: "../event-schemas/_envelope.json"
+                  snapshot_event_limit_per_family:
+                    type: integer
+                    minimum: 1
+                  snapshot_generated_at:
+                    type: string
+                    format: date-time
+                additionalProperties: false
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/worker-sessions:
+    get:
+      summary: Read the latest Runtime-owned worker session snapshots
+      description: |
+        Returns the latest known external worker-session state per
+        `(project, owner_agent, tool)` from `worker_session` events.
+        This is the Runtime-owned continuity contract Coordinator uses
+        for `resume_if_possible`; the route exposes read state only and
+        does not create or mutate sessions directly.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+        - in: query
+          name: project
+          schema:
+            type: string
+        - in: query
+          name: owner_agent
+          schema:
+            type: string
+        - in: query
+          name: tool
+          schema:
+            type: string
+        - in: query
+          name: task_id
+          description: |
+            Filter to sessions opened for a specific task. Useful when an agent
+            has been used across multiple tasks and the caller wants the
+            session for one specific task rather than the most-recent one.
+          schema:
+            type: string
+        - in: query
+          name: state
+          schema:
+            type: string
+            enum: [active, stale, closed]
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: Latest worker-session snapshots
+          content:
+            application/json:
+              schema:
+                $ref: "./worker-sessions-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/search:
+    get:
+      summary: Search events with Postgres full-text search and optional memory retrieval
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+        - in: query
+          name: q
+          required: true
+          schema:
+            type: string
+            minLength: 1
+        - in: query
+          name: project
+          schema:
+            type: string
+            description: Omit for the default project, use "*" for cross-project search.
+        - in: query
+          name: retrieval
+          schema:
+            type: string
+            enum: [events, memory]
+            default: events
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - in: query
+          name: source
+          schema:
+            type: string
+        - in: query
+          name: type
+          schema:
+            type: string
+        - in: query
+          name: memory_kind
+          schema:
+            type: string
+            description: Filter by context.memory_kind for memory-bearing events.
+        - in: query
+          name: origin_session_id
+          schema:
+            type: string
+            description: Filter by context.origin_session_id.
+        - in: query
+          name: task_id
+          schema:
+            type: string
+            description: Filter by context.task_id.
+        - in: query
+          name: phase
+          schema:
+            type: string
+            description: Filter by context.phase.
+        - in: query
+          name: worker_session_event_id
+          schema:
+            type: string
+            format: uuid
+            description: Filter by context.worker_session_event_id.
+        - in: query
+          name: compression_source
+          schema:
+            type: string
+            description: Filter by context.compression_source.
+      responses:
+        "200":
+          description: Ranked search results
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [count, project, query, retrieval, read_model, results]
+                properties:
+                  count:
+                    type: integer
+                    minimum: 0
+                  project:
+                    type: string
+                  query:
+                    type: string
+                    minLength: 1
+                  retrieval:
+                    type: string
+                    enum: [events, memory]
+                  read_model:
+                    type: object
+                    required:
+                      [
+                        future_projection,
+                        kind,
+                        optional_projection,
+                        projection,
+                        rebuild_required,
+                        source_of_truth,
+                      ]
+                    properties:
+                      future_projection:
+                        type: string
+                        enum: [optional_vector_projection]
+                      kind:
+                        type: string
+                        enum: [postgres_fts]
+                      optional_projection:
+                        type: object
+                        required:
+                          [
+                            fallback_read_model,
+                            identity_key,
+                            kind,
+                            rebuild_strategy,
+                            required,
+                            source_of_truth,
+                            status,
+                          ]
+                        properties:
+                          fallback_read_model:
+                            type: string
+                            enum: [postgres_fts]
+                          identity_key:
+                            type: string
+                            enum: [event_id]
+                          kind:
+                            type: string
+                            enum: [semantic_vector]
+                          rebuild_strategy:
+                            type: string
+                            enum: [replay_runtime_events]
+                          required:
+                            type: boolean
+                            enum: [false]
+                          source_of_truth:
+                            type: string
+                            enum: [events]
+                          status:
+                            type: string
+                            enum: [not_configured, ready, rebuild_required]
+                        additionalProperties: false
+                      projection:
+                        type: string
+                        enum: [events.search_document]
+                      rebuild_required:
+                        type: boolean
+                        enum: [false]
+                      source_of_truth:
+                        type: string
+                        enum: [events]
+                    additionalProperties: false
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        [
+                          eventId,
+                          project,
+                          source,
+                          type,
+                          content,
+                          timestamp,
+                          rank,
+                          snippet,
+                        ]
+                      properties:
+                        eventId:
+                          type: string
+                          format: uuid
+                        project:
+                          type: string
+                        source:
+                          type: string
+                        type:
+                          type: string
+                        content:
+                          type: string
+                        timestamp:
+                          type: string
+                          format: date-time
+                        context:
+                          type: object
+                        rank:
+                          type: number
+                        snippet:
+                          type: string
+                      additionalProperties: false
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/memory/compression-candidates:
+    get:
+      summary: List Runtime-derived memory compression candidates and freshness metadata
+      description: |
+        Scans append-only Runtime events to report source event IDs, linked
+        worker-generated session briefings, and uncompressed event IDs for
+        opt-in Coordinator scheduling. Runtime derives this read model on
+        demand; it does not schedule work or call models.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+        - in: query
+          name: project
+          schema:
+            type: string
+            description: Omit for the default project, use "*" for cross-project scanning.
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - in: query
+          name: source
+          schema:
+            type: string
+        - in: query
+          name: type
+          schema:
+            type: string
+            description: Filter source events by type; compression candidates are built only from conversation, decision, lesson, and note events.
+        - in: query
+          name: memory_kind
+          schema:
+            type: string
+            description: Filter by context.memory_kind for source events.
+        - in: query
+          name: origin_session_id
+          schema:
+            type: string
+            description: Filter by context.origin_session_id.
+        - in: query
+          name: task_id
+          schema:
+            type: string
+            description: Filter by context.task_id.
+        - in: query
+          name: phase
+          schema:
+            type: string
+            description: Filter by context.phase.
+        - in: query
+          name: redaction_state
+          schema:
+            type: string
+            description: Filter by context.redaction_state.
+      responses:
+        "200":
+          description: Runtime-derived memory compression candidates
+          content:
+            application/json:
+              schema:
+                $ref: "./memory-compression-candidates-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/warm-start:
+    post:
+      summary: Assemble warm-start context from recent project events
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./warm-start-request.json"
+      responses:
+        "200":
+          description: Layered warm-start context
+          content:
+            application/json:
+              schema:
+                $ref: "./warm-start-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/questions:
+    get:
+      summary: List recent question threads
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+        - in: query
+          name: project
+          schema:
+            type: string
+            description: Omit for default project, use "*" for cross-project questions.
+        - in: query
+          name: directed_to
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [open, answered, all]
+        - in: query
+          name: task_id
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: Question threads
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [count, project, questions, status_filter]
+                properties:
+                  count:
+                    type: integer
+                    minimum: 0
+                  project:
+                    type: string
+                  status_filter:
+                    type: string
+                    enum: [open, answered, all]
+                  questions:
+                    type: array
+                    items:
+                      type: object
+                      required: [question, status, thread_id]
+                      properties:
+                        answer:
+                          $ref: "./_envelope.json"
+                        directed_to:
+                          type: string
+                        question:
+                          $ref: "./_envelope.json"
+                        status:
+                          type: string
+                          enum: [open, answered]
+                        task_id:
+                          type: string
+                        thread_id:
+                          type: string
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/facts:
+    get:
+      summary: Read derived facts projected from the event log
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+        - in: query
+          name: project
+          schema:
+            type: string
+            description: Omit for default project, use "*" for cross-project facts.
+        - in: query
+          name: type
+          schema:
+            type: string
+        - in: query
+          name: tag
+          schema:
+            type: string
+        - in: query
+          name: q
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: Projected facts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [count, project, facts]
+                properties:
+                  count:
+                    type: integer
+                    minimum: 0
+                  project:
+                    type: string
+                  facts:
+                    type: array
+                    items:
+                      $ref: "./_fact.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/tasks:
+    post:
+      summary: Start a new task (writes task_start event)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./task-start-request.json"
+      responses:
+        "201":
+          description: task_start event appended
+          content:
+            application/json:
+              schema:
+                $ref: "../event-schemas/_envelope.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+    get:
+      summary: List tasks derived from the event log via scan-and-replay
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+        - in: query
+          name: project
+          schema:
+            type: string
+            description: Omit for the default project, use "*" for cross-project listing.
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum:
+              - active
+              - completed
+              - failed
+              - rework
+              - all
+              - created
+              - assigned
+              - in_progress
+              - blocked
+            description: Defaults to "active".
+        - in: query
+          name: assigned_to
+          schema:
+            type: string
+        - in: query
+          name: task_id
+          schema:
+            type: string
+        - in: query
+          name: task_type
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: Current task states derived from the event log
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [count, project, status_filter, tasks, total_tasks]
+                properties:
+                  count:
+                    type: integer
+                    minimum: 0
+                  project:
+                    type: string
+                  status_filter:
+                    type: string
+                  total_tasks:
+                    type: integer
+                    minimum: 0
+                  tasks:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - task_id
+                        - status
+                        - summary
+                        - project
+                        - created_at
+                        - updated_at
+                        - event_count
+                        - events
+                      properties:
+                        task_id:
+                          type: string
+                        phase:
+                          type: [string, "null"]
+                        status:
+                          type: string
+                        summary:
+                          type: string
+                        assigned_to:
+                          type: [string, "null"]
+                        parent_task_id:
+                          type: [string, "null"]
+                        depends_on:
+                          type: array
+                          items:
+                            type: string
+                        review_for:
+                          type: [string, "null"]
+                        rework_of:
+                          type: [string, "null"]
+                        decision_ref:
+                          type: [string, "null"]
+                        required_evidence:
+                          type: array
+                          items:
+                            type: string
+                        evidence:
+                          type: array
+                          items:
+                            type: string
+                        latest_review_verdict:
+                          type: [object, "null"]
+                          required:
+                            - verdict
+                            - event_id
+                            - source
+                            - timestamp
+                            - content
+                            - evidence
+                          properties:
+                            verdict:
+                              type: string
+                              enum:
+                                - approved
+                                - rework_requested
+                                - escalated
+                            event_id:
+                              type: string
+                              format: uuid
+                            source:
+                              type: string
+                            timestamp:
+                              type: string
+                              format: date-time
+                            content:
+                              type: string
+                            evidence:
+                              type: array
+                              items:
+                                type: string
+                          additionalProperties: false
+                        task_type:
+                          type: [string, "null"]
+                        project:
+                          type: string
+                        created_at:
+                          type: string
+                          format: date-time
+                        updated_at:
+                          type: string
+                          format: date-time
+                        event_count:
+                          type: integer
+                          minimum: 0
+                        events:
+                          type: array
+                          items:
+                            type: object
+                            required:
+                              - event_id
+                              - type
+                              - source
+                              - status
+                              - timestamp
+                              - content
+                            properties:
+                              event_id:
+                                type: string
+                                format: uuid
+                              type:
+                                type: string
+                              source:
+                                type: string
+                              status:
+                                type: string
+                              timestamp:
+                                type: string
+                                format: date-time
+                              content:
+                                type: string
+                              context:
+                                type: object
+                                additionalProperties: true
+                            additionalProperties: false
+                        additionalProperties: false
+                additionalProperties: false
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/planning-ledgers:
+    get:
+      summary: Read Runtime-owned planning ledger projections
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: ledger_id
+          required: false
+          schema:
+            type: string
+            minLength: 1
+        - in: query
+          name: project
+          required: false
+          schema:
+            type: string
+            minLength: 1
+        - in: query
+          name: ledger_status
+          required: false
+          schema:
+            type: string
+            enum: [open, closed, abandoned]
+        - in: query
+          name: linked_task_id
+          required: false
+          schema:
+            type: string
+            minLength: 1
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Planning ledger projections
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [count, project, ledgers]
+                properties:
+                  count:
+                    type: integer
+                    minimum: 0
+                  project:
+                    type: [string, "null"]
+                  ledgers:
+                    type: array
+                    items:
+                      type: object
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+    post:
+      summary: Append a Runtime-owned planning ledger create event
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./event-schemas/ledger_create.json"
+      responses:
+        "201":
+          description: Planning ledger create event accepted
+          content:
+            application/json:
+              schema:
+                $ref: "./_event.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/planning-ledgers/revisions:
+    post:
+      summary: Append a Runtime-owned planning ledger revision event
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./event-schemas/ledger_revise.json"
+      responses:
+        "201":
+          description: Planning ledger revision event accepted
+          content:
+            application/json:
+              schema:
+                $ref: "./_event.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/planning-ledgers/links:
+    post:
+      summary: Append a Runtime-owned planning ledger link event
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./event-schemas/ledger_link.json"
+      responses:
+        "201":
+          description: Planning ledger link event accepted
+          content:
+            application/json:
+              schema:
+                $ref: "./_event.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/planning-ledgers/close:
+    post:
+      summary: Append a Runtime-owned planning ledger close event
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./event-schemas/ledger_close.json"
+      responses:
+        "201":
+          description: Planning ledger close event accepted
+          content:
+            application/json:
+              schema:
+                $ref: "./_event.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/task-actions:
+    post:
+      summary: Record an explicit front-door lifecycle action request against an existing task
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./task-action-request.json"
+      responses:
+        "201":
+          description: Lifecycle action request accepted and recorded
+          content:
+            application/json:
+              schema:
+                $ref: "./task-action-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/task-review-verdicts:
+    post:
+      summary: Record an explicit Runtime-owned review verdict against an existing review task
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./task-review-verdict-request.json"
+      responses:
+        "201":
+          description: Review verdict accepted and recorded
+          content:
+            application/json:
+              schema:
+                $ref: "./task-review-verdict-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/task-team-state:
+    get:
+      summary: Read the front-door team state for one task
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: task_id
+          required: true
+          schema:
+            type: string
+            minLength: 1
+        - in: query
+          name: project
+          required: false
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: Task team state
+          content:
+            application/json:
+              schema:
+                $ref: "./task-team-state-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/front-door-next-action:
+    get:
+      summary: Read the Runtime-backed next actor/action guidance for one task
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: task_id
+          required: true
+          schema:
+            type: string
+            minLength: 1
+        - in: query
+          name: project
+          required: false
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: Front-door next-action guidance
+          content:
+            application/json:
+              schema:
+                $ref: "./front-door-next-action-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/tasks/claims:
+    post:
+      summary: Atomically claim a runnable task lease for Coordinator-style dispatch
+      description: |
+        Task claims use expiring leases with optional explicit release.
+        Runtime does not implement heartbeat renewal in v1.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./task-claim-request.json"
+      responses:
+        "201":
+          description: Task lease claimed
+          content:
+            application/json:
+              schema:
+                $ref: "./task-claim-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "409":
+          description: Task is not runnable or already has an active lease
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/tasks/claims/release:
+    post:
+      summary: Release an active task lease before expiry
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./task-claim-release-request.json"
+      responses:
+        "200":
+          description: Task lease released
+          content:
+            application/json:
+              schema:
+                $ref: "./task-claim-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: Lease not found or no longer active
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/tasks/{task_id}:
+    patch:
+      summary: Update a task lifecycle — emits task_update, task_complete, task_block, or task_fail based on status
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+        - in: path
+          name: task_id
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./task-update-request.json"
+      responses:
+        "200":
+          description: Lifecycle event appended
+          content:
+            application/json:
+              schema:
+                $ref: "../event-schemas/_envelope.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/facts/rebuild:
+    post:
+      summary: Rebuild facts projection from the append-only event log
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      responses:
+        "200":
+          description: Rebuild completed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [rebuilt]
+                properties:
+                  rebuilt:
+                    type: integer
+                    minimum: 0
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/executor-capability-projections:
+    post:
+      summary: Publish the executor capability projection for dispatch preflight
+      description: |
+        Coordinator publishes what it can dispatch so Runtime can answer
+        wake_worker dispatch_preflight without reading Coordinator state.
+        Table transport per ADR 0026, which supersedes the filesystem
+        transport in ADR 0021 section 2. One row per coordinator_agent_id,
+        taken from the authenticated identity; republishing replaces the
+        previous row and increments projection_version.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./executor-capability-projection-publish-request.json"
+      responses:
+        "200":
+          description: Projection stored
+          content:
+            application/json:
+              schema:
+                $ref: "./executor-capability-projection-publish-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+    get:
+      summary: Read the stored executor capability projection
+      description: |
+        Returns the most recently published projection with its freshness.
+        Serves dispatch preflight and host-side operator tooling that
+        previously read the projection file directly. Optional
+        coordinator_agent_id selects a specific publisher.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+        - in: query
+          name: coordinator_agent_id
+          required: false
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: Stored projection
+          content:
+            application/json:
+              schema:
+                $ref: "./executor-capability-projection-read-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: No projection has been published
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/worker-fleet-state:
+    post:
+      summary: Publish worker registry, presence, or project-to-workspace mapping
+      description: |
+        The host worker bridge publishes fleet state so Runtime can answer
+        readiness without reading host filesystem paths. Table transport per
+        ADR 0028 (coupling C5), which replaces the two Key Vault secret mounts:
+        a mounted secret is fixed for the life of a revision, while presence is
+        rewritten every ten seconds and counts as live only inside a 120 second
+        window, so a hosted Runtime read a snapshot that went stale about two
+        minutes after deploy and never recovered. One row per kind per
+        publisher_agent_id, taken from the authenticated identity; republishing
+        replaces the previous row and increments state_version.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./worker-fleet-state-publish-request.json"
+      responses:
+        "200":
+          description: Fleet state stored
+          content:
+            application/json:
+              schema:
+                $ref: "./worker-fleet-state-publish-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+    get:
+      summary: Read the stored worker fleet state for one kind
+      description: |
+        Returns the most recently published state for the requested kind with
+        its freshness. Readers apply ADR 0028 precedence: this table state when
+        a row exists and is inside its window, then the configured filesystem
+        path, then missing. Optional publisher_agent_id selects a specific
+        publisher.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+        - in: query
+          name: kind
+          required: true
+          schema:
+            type: string
+            enum: ["presence", "project_workspaces", "registry"]
+        - in: query
+          name: publisher_agent_id
+          required: false
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: Stored fleet state
+          content:
+            application/json:
+              schema:
+                $ref: "./worker-fleet-state-read-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: No fleet state has been published for this kind
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+    delete:
+      summary: Retire one publisher's worker fleet state row (operator only)
+      description: |
+        Removes the stored row for one kind and publisher. Registry rows never
+        age out and are otherwise writable only by the identity that published
+        them, so a retired host bridge stays on the roster until an operator
+        retires its row. Both query parameters are required. Requires the admin
+        scope.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+        - in: query
+          name: kind
+          required: true
+          schema:
+            type: string
+            enum: ["presence", "project_workspaces", "registry"]
+        - in: query
+          name: publisher_agent_id
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: The retired row
+          content:
+            application/json:
+              schema:
+                $ref: "./worker-fleet-state-retire-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: No row is stored for this kind and publisher
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "501":
+          description: The storage adapter cannot retire fleet state
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/dispatch-intents:
+    get:
+      summary: List unclaimed dispatch intents for the host worker bridge to pull
+      description: |
+        Unclaimed `coordination_dispatch_requested` events, oldest first, because
+        this is a FIFO work queue. Replaces the pushed bridge dispatch call per
+        ADR 0027, so the bridge needs no inbound address.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+        - in: query
+          name: project
+          required: false
+          schema:
+            type: string
+            minLength: 1
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: Unclaimed dispatch intents
+          content:
+            application/json:
+              schema:
+                $ref: "./dispatch-intents-list-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/dispatch-intent-claims:
+    post:
+      summary: Take an exclusive claim on a dispatch intent before spawning
+      description: |
+        Fail closed per ADR 0027. Claims are never reassigned and there is no
+        release path, so an already-claimed intent answers 409 rather than
+        transferring ownership. An expired claim becomes visible to an operator
+        rather than re-spawnable, because automatic re-claim is the only route to
+        a double spawn.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./dispatch-intent-claim-request.json"
+      responses:
+        "200":
+          description: Claim acquired
+          content:
+            application/json:
+              schema:
+                $ref: "./dispatch-intent-claim-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Intent already claimed; claims are not reassigned
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+  /api/v1/dispatch-intent-spawn-attempts:
+    post:
+      summary: Record that a claimed dispatch intent was spawned
+      description: |
+        Recorded by the claim holder after attempting a spawn. Idempotent: the
+        first attempt timestamp is preserved rather than moved, because a future
+        re-claim path must be able to see that a spawn was already attempted and
+        refuse instead of assuming the first one failed. An unclaimed intent
+        answers 404 rather than being claimed implicitly, and a caller that does
+        not hold the claim answers 409.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForwardedAgentHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./dispatch-intent-spawn-attempt-request.json"
+      responses:
+        "200":
+          description: Spawn attempt recorded
+          content:
+            application/json:
+              schema:
+                $ref: "./dispatch-intent-claim-response.json"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: Intent has no claim
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "409":
+          description: Caller does not hold the claim
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./_error.json"
+components:
+  parameters:
+    ForwardedAgentHeader:
+      name: X-Datacore-Forwarded-Agent
+      in: header
+      required: false
+      description: |
+        Optional proxy-forwarded agent identity. Runtime honors this header only
+        when the authenticated caller holds the `forward_identity` scope. The
+        legacy shared bootstrap key may not use this header.
+      schema:
+        type: string
+        minLength: 1
+  responses:
+    Forbidden:
+      description: Authenticated caller lacks a required scope or supplied an invalid forwarded identity header.
+      content:
+        application/json:
+          schema:
+            $ref: "./_error.json"
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer

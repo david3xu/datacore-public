@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/close_handoff_of.json",
+  "title": "MCP tool: close_handoff_of",
+  "name": "close_handoff_of",
+  "description": "Task-scoped Runtime read model for richer close handoff context, including close readiness, required evidence coverage, latest review verdict, missing close requirements, and workflow failure summary.",
+  "input_schema": {
+    "type": "object",
+    "required": ["task_id"],
+    "properties": {
+      "project": { "type": "string", "minLength": 1 },
+      "task_id": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "close_handoff",
+      "front_door_action",
+      "phase",
+      "project",
+      "status",
+      "summary",
+      "task_id"
+    ],
+    "properties": {
+      "close_handoff": {
+        "type": "object",
+        "required": [
+          "close_ready",
+          "close_ready_reason",
+          "close_transition_state",
+          "evidence",
+          "evidence_coverage",
+          "latest_review_verdict",
+          "missing_close_requirements",
+          "review_for",
+          "rework_of",
+          "workflow_failure_summary"
+        ],
+        "properties": {
+          "close_ready": { "type": "boolean" },
+          "close_ready_reason": { "type": "string" },
+          "close_transition_state": {
+            "type": "string",
+            "enum": ["ready", "blocked", "completed"]
+          },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "evidence_coverage": {
+            "type": "object",
+            "required": [
+              "missing_required_evidence",
+              "required_evidence",
+              "satisfied_required_evidence"
+            ],
+            "properties": {
+              "missing_required_evidence": { "type": "array", "items": { "type": "string" } },
+              "required_evidence": { "type": "array", "items": { "type": "string" } },
+              "satisfied_required_evidence": { "type": "array", "items": { "type": "string" } }
+            },
+            "additionalProperties": false
+          },
+          "latest_review_verdict": { "type": ["object", "null"] },
+          "missing_close_requirements": { "type": "array", "items": { "type": "string" } },
+          "review_for": { "type": ["string", "null"], "minLength": 1 },
+          "rework_of": { "type": ["string", "null"], "minLength": 1 },
+          "workflow_failure_summary": { "type": ["object", "null"] }
+        },
+        "additionalProperties": false
+      },
+      "front_door_action": {
+        "type": "string",
+        "const": "close_handoff_of"
+      },
+      "phase": { "type": ["string", "null"], "minLength": 1 },
+      "project": { "type": "string", "minLength": 1 },
+      "status": { "type": "string", "minLength": 1 },
+      "summary": { "type": "string" },
+      "task_id": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  }
+}

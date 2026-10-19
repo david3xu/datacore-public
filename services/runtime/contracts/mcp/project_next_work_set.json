@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/project_next_work_set.json",
+  "title": "MCP tool: project_next_work_set",
+  "name": "project_next_work_set",
+  "description": "Project-scoped Runtime helper that prioritizes the visible workflow queue into the most actionable next work set.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project": { "type": "string", "minLength": 1 },
+      "task_limit": { "type": "integer", "minimum": 1, "maximum": 200 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "blocked_summary",
+      "front_door_action",
+      "project",
+      "recommended_tasks",
+      "total_active_tasks",
+      "visible_queue"
+    ],
+    "properties": {
+      "blocked_summary": {
+        "type": "object",
+        "required": ["lifecycle_blocked_count", "routing_blocked_count", "total_blocked_count"],
+        "properties": {
+          "lifecycle_blocked_count": { "type": "integer", "minimum": 0 },
+          "routing_blocked_count": { "type": "integer", "minimum": 0 },
+          "total_blocked_count": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": false
+      },
+      "front_door_action": {
+        "type": "string",
+        "const": "project_next_work_set"
+      },
+      "project": { "type": "string", "minLength": 1 },
+      "recommended_tasks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["assigned_to", "phase", "priority_reason", "status", "summary", "task_id", "task_type", "updated_at"],
+          "properties": {
+            "assigned_to": { "type": ["string", "null"], "minLength": 1 },
+            "phase": { "type": ["string", "null"], "minLength": 1 },
+            "priority_reason": { "type": "string", "minLength": 1 },
+            "status": { "type": "string", "minLength": 1 },
+            "summary": { "type": "string" },
+            "task_id": { "type": "string", "minLength": 1 },
+            "task_type": { "type": ["string", "null"], "minLength": 1 },
+            "updated_at": { "type": ["string", "null"], "minLength": 1 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "total_active_tasks": { "type": "integer", "minimum": 0 },
+      "visible_queue": { "type": "object" }
+    },
+    "additionalProperties": false
+  }
+}

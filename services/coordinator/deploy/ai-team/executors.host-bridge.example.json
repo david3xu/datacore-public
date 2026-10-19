@@ -1,0 +1,390 @@
+[
+  {
+    "_note": "ADR 0027 (C1). Add \"dispatch_mode\": \"pull\" to any profile below to record a coordination_dispatch_requested event for the host-worker-bridge to claim and spawn, instead of executing its command. Absent means push, preserving current behaviour. Pull additionally requires DATACORE_WORKER_BRIDGE_POLL_ENABLED and DATACORE_WORKER_BRIDGE_AGENT_ID on the bridge, or intents are recorded and never claimed. This is a curated executor example, not an automatic projection of the hosted worker registry. The supported CLI/model roster lives in packages/platform-contracts/src/ai-worker-catalog; configure additional executors explicitly when the installed CLI supports the selected identity. Implementation and review use separate agent IDs because assertReviewerIsolation rejects one target for both phases.",
+    "executor_id": "claude-worker-opus",
+    "mode": "cli",
+    "target_agent": "claude-worker@opus",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "claude-worker-sonnet",
+    "mode": "cli",
+    "target_agent": "claude-worker@sonnet",
+    "dispatch_mode": "pull",
+    "is_default": true,
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "claude-worker-haiku",
+    "mode": "cli",
+    "target_agent": "claude-worker@haiku",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "claude-review-opus",
+    "mode": "cli",
+    "target_agent": "claude-review@opus",
+    "dispatch_mode": "pull",
+    "is_default": true,
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "claude-review-sonnet",
+    "mode": "cli",
+    "target_agent": "claude-review@sonnet",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "claude-review-haiku",
+    "mode": "cli",
+    "target_agent": "claude-review@haiku",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "codex-worker-gpt-6.1-sol",
+    "mode": "cli",
+    "target_agent": "codex-worker@gpt-6.1-sol",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "codex-worker-gpt-6-luna",
+    "mode": "cli",
+    "target_agent": "codex-worker@gpt-6-luna",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "codex-review-gpt-6.1-sol",
+    "mode": "cli",
+    "target_agent": "codex-review@gpt-6.1-sol",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "codex-review-gpt-6-luna",
+    "mode": "cli",
+    "target_agent": "codex-review@gpt-6-luna",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "codex-worker-gpt-6-astra",
+    "mode": "cli",
+    "target_agent": "codex-worker@gpt-6-astra",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "codex-worker-gpt-6-sol",
+    "mode": "cli",
+    "target_agent": "codex-worker@gpt-6-sol",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "codex-review-gpt-6-astra",
+    "mode": "cli",
+    "target_agent": "codex-review@gpt-6-astra",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "codex-review-gpt-6-sol",
+    "mode": "cli",
+    "target_agent": "codex-review@gpt-6-sol",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  }
+]

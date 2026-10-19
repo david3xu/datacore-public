@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/http/executor-capability-projection-read-response.json",
+  "title": "HTTP response: read executor capability projection",
+  "description": "Returns the stored projection plus the freshness facts a caller needs to decide staleness. ADR 0026 moves freshness from file modification time to a row timestamp, so stored_at and age_seconds are returned explicitly rather than left for the caller to infer.",
+  "type": "object",
+  "required": ["coordinator_agent_id", "projection_version", "stored_at", "age_seconds", "projection"],
+  "properties": {
+    "coordinator_agent_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "projection_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "stored_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "age_seconds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "projection": {
+      "type": "object",
+      "required": ["contract", "generated_at", "source", "capabilities"],
+      "properties": {
+        "contract": {
+          "type": "string",
+          "const": "executor_capability_projection_v1"
+        },
+        "generated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source": {
+          "type": "object"
+        },
+        "capabilities": {
+          "type": "array"
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,83 @@
+services:
+  runtime:
+    image: "${DATACORE_RUNTIME_IMAGE}"
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${DATACORE_HTTP_PORT}:${DATACORE_HTTP_PORT}"
+    env_file:
+      - .env
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS http://localhost:$${DATACORE_HTTP_PORT}/health || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: datacore
+      POSTGRES_USER: datacore
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U datacore -d datacore"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  provider:
+    profiles: ["gateway"]
+    build:
+      context: ../../../..
+      dockerfile: services/gateway/Dockerfile
+    command: ["bun", "run", "dist/openai-compatible-stub.js"]
+    restart: unless-stopped
+    environment:
+      PROVIDER_STUB_API_KEY: "${PROVIDER_STUB_API_KEY}"
+      PROVIDER_STUB_PORT: "${PROVIDER_STUB_PORT}"
+    ports:
+      - "${PROVIDER_STUB_PORT}:${PROVIDER_STUB_PORT}"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS http://localhost:$${PROVIDER_STUB_PORT}/health || exit 1",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  gateway:
+    profiles: ["gateway"]
+    build:
+      context: ../../../..
+      dockerfile: services/gateway/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      runtime:
+        condition: service_healthy
+      provider:
+        condition: service_healthy
+    env_file:
+      - gateway.env
+    ports:
+      - "${GATEWAY_HTTP_PORT}:${GATEWAY_HTTP_PORT}"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS http://localhost:$${DATACORE_HTTP_PORT}/ready || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s

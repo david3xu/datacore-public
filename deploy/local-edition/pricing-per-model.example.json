@@ -1,0 +1,16 @@
+{
+  "version": "azure-openai-public-rates-2026-08-11",
+  "currency": "USD",
+  "models": {
+    "azure-gpt-5.6-sol": {
+      "input_per_million": 5.00,
+      "cached_input_per_million": 0.50,
+      "output_per_million": 30.00
+    },
+    "azure-kimi-k2.6": {
+      "input_per_million": 1.045,
+      "cached_input_per_million": 0.176,
+      "output_per_million": 4.40
+    }
+  }
+}

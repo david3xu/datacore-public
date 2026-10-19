@@ -1,0 +1,32 @@
+{
+  "name": "datacore-gateway",
+  "version": "0.1.77",
+  "private": true,
+  "description": "Datacore Gateway \u2014 governed model egress with Runtime-backed auth and audit.",
+  "type": "module",
+  "engines": {
+    "bun": ">=1.1.0"
+  },
+  "dependencies": {
+    "@datacore/lifecycle-vocabulary": "workspace:*",
+    "@datacore/runtime-client": "workspace:*",
+    "@datacore/runtime-contracts": "workspace:*",
+    "@datacore/workspace-tooling": "workspace:*"
+  },
+  "scripts": {
+    "dev": "bun run src/index.ts",
+    "start": "bun run src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test tests/unit tests/integration",
+    "test:runtime": "bun test tests/runtime",
+    "check": "bun run typecheck && bun run test",
+    "quickstart-proof": "bash scripts/quickstart-proof.sh",
+    "runtime-compatibility-proof": "bash scripts/runtime-compatibility-proof.sh"
+  },
+  "devDependencies": {
+    "@datacore/platform-test-support": "workspace:*",
+    "bun-types": "^1.1.0",
+    "typescript": "^5.4.0"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/front_door_health_of.json",
+  "title": "MCP tool: front_door_health_of",
+  "name": "front_door_health_of",
+  "description": "Thin front-door wrapper that returns Runtime-owned lifecycle and wake health for one task.",
+  "input_schema": {
+    "type": "object",
+    "required": ["task_id"],
+    "properties": {
+      "project": { "type": "string", "minLength": 1 },
+      "response_mode": {
+        "type": "string",
+        "enum": ["full", "compact"],
+        "description": "Optional response projection for task_team_state. Defaults to full."
+      },
+      "task_id": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["front_door_action", "task_team_state"],
+    "properties": {
+      "front_door_action": { "type": "string", "const": "front_door_health_of" },
+      "task_team_state": { "type": "object" }
+    },
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,10 @@
+.git
+**/.git
+**/node_modules
+**/dist
+**/coverage
+**/.turbo
+**/.tmp
+deploy/compose/runtime-data
+dist
+target

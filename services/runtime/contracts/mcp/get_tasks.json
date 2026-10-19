@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/get_tasks.json",
+  "title": "MCP tool: get_tasks",
+  "name": "get_tasks",
+  "description": "List current task states derived from the task event log.",
+  "input_schema": {
+    "type": "object",
+    "required": ["project"],
+    "properties": {
+      "project": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Required Runtime project scope. There is no default project (the Runtime never selects one): pass an explicit project name, or '*' to query across all projects. Omitting it is rejected with a 422 configuration_error."
+      },
+      "status": {
+        "type": "string",
+        "enum": ["active", "completed", "failed", "rework", "all", "created", "assigned", "in_progress", "blocked"]
+      },
+      "assigned_to": { "type": "string", "minLength": 1 },
+      "task_id": { "type": "string", "minLength": 1 },
+      "task_type": { "type": "string", "minLength": 1 },
+      "limit": { "type": "integer", "minimum": 1, "maximum": 100 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["count", "project", "status_filter", "tasks", "total_tasks"],
+    "properties": {
+      "count": { "type": "integer", "minimum": 0 },
+      "project": { "type": "string", "minLength": 1 },
+      "status_filter": { "type": "string", "minLength": 1 },
+      "total_tasks": { "type": "integer", "minimum": 0 },
+      "tasks": {
+        "type": "array",
+        "items": { "type": "object" }
+      }
+    },
+    "additionalProperties": false
+  }
+}

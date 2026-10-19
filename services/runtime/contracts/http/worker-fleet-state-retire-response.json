@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/http/worker-fleet-state-retire-response.json",
+  "title": "HTTP response: worker fleet state row retired",
+  "type": "object",
+  "required": ["entry_count", "kind", "publisher_agent_id", "retired", "state_version", "stored_at"],
+  "properties": {
+    "entry_count": { "type": "integer", "minimum": 0 },
+    "kind": { "type": "string", "enum": ["presence", "project_workspaces", "registry"] },
+    "publisher_agent_id": { "type": "string", "minLength": 1 },
+    "retired": { "const": true },
+    "state_version": { "type": "integer", "minimum": 1 },
+    "stored_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

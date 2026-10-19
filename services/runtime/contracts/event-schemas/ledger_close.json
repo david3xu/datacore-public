@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/event-schemas/ledger_close.json",
+  "title": "Planning Ledger Close Event Input",
+  "description": "Runtime accepts closed ledgers only when every item is done, and abandoned ledgers only when each item is done or abandoned. Item state may be updated in this event's context.items snapshot or in a preceding ledger_revise event.",
+  "type": "object",
+  "required": ["source", "type", "content", "context"],
+  "properties": {
+    "project": { "type": "string", "minLength": 1 },
+    "source": { "type": "string", "minLength": 1 },
+    "type": { "const": "ledger_close" },
+    "content": { "type": "string", "minLength": 1 },
+    "context": {
+      "allOf": [
+        { "$ref": "./_ledger-context.json" },
+        {
+          "type": "object",
+          "required": ["ledger_id", "revision", "ledger_status", "rationale"],
+          "properties": {
+            "ledger_status": { "enum": ["closed", "abandoned"] }
+          }
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

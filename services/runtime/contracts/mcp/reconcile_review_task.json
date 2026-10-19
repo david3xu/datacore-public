@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/reconcile_review_task.json",
+  "title": "MCP tool: reconcile_review_task",
+  "name": "reconcile_review_task",
+  "description": "Idempotently reconcile a review-phase task that already has a canonical review verdict into the matching terminal Runtime task state.",
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "source",
+      "task_id"
+    ],
+    "properties": {
+      "project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "task_id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "action",
+      "event",
+      "latest_review_verdict",
+      "reason",
+      "review_for",
+      "status_after",
+      "status_before",
+      "task_id"
+    ],
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "blocked",
+          "completed",
+          "skipped"
+        ]
+      },
+      "event": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "latest_review_verdict": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1
+      },
+      "review_for": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "status_after": {
+        "type": "string",
+        "enum": [
+          "created",
+          "assigned",
+          "in_progress",
+          "completed",
+          "blocked",
+          "failed",
+          "rework"
+        ]
+      },
+      "status_before": {
+        "type": "string",
+        "enum": [
+          "created",
+          "assigned",
+          "in_progress",
+          "completed",
+          "blocked",
+          "failed",
+          "rework"
+        ]
+      },
+      "task_id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "additionalProperties": false
+  }
+}

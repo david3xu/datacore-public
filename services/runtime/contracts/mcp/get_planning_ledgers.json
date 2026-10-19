@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/get_planning_ledgers.json",
+  "title": "MCP tool: get_planning_ledgers",
+  "name": "get_planning_ledgers",
+  "description": "Read Runtime-owned planning ledger projections. Optionally narrow by ledger_id, project, ledger_status, and limit.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "ledger_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ledger_status": {
+        "type": "string",
+        "enum": [
+          "open",
+          "closed",
+          "abandoned"
+        ]
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "linked_task_id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "count",
+      "project",
+      "ledgers"
+    ],
+    "properties": {
+      "count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "project": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "ledgers": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      }
+    },
+    "additionalProperties": false
+  }
+}

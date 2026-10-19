@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/create_task_from_planning_ledger.json",
+  "title": "MCP tool: create_task_from_planning_ledger",
+  "name": "create_task_from_planning_ledger",
+  "description": "Create a Runtime task from an open Runtime planning-ledger item, then append the ledger link event. This is a front-door helper over existing task_start and ledger_link primitives; it does not create a second planner or routing model.",
+  "input_schema": {
+    "type": "object",
+    "required": ["ledger_id", "item_id", "source", "task_id", "phase"],
+    "properties": {
+      "ledger_id": { "type": "string", "minLength": 1 },
+      "item_id": { "type": "string", "minLength": 1 },
+      "source": { "type": "string", "minLength": 1 },
+      "task_id": { "type": "string", "minLength": 1 },
+      "phase": {
+        "type": "string",
+        "enum": ["research", "design", "decision", "implementation", "review", "rework", "close"]
+      },
+      "project": { "type": "string", "minLength": 1 },
+      "summary": { "type": "string", "minLength": 1 },
+      "status": {
+        "type": "string",
+        "enum": ["created", "assigned", "in_progress", "completed", "blocked", "failed", "rework"]
+      },
+      "assigned_to": { "type": "string", "minLength": 1 },
+      "task_type": { "type": "string", "minLength": 1 },
+      "workspace_intent": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["existing_repo", "new_repo", "scratch_artifact"]
+          },
+          "target_repo_path": { "type": "string", "minLength": 1 },
+          "target_github_repo": { "type": "string", "minLength": 1 },
+          "forbidden_paths": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        },
+        "additionalProperties": false,
+        "description": "Required for workspace.new_repo tasks. Names the intended repo/workspace and paths workers must not write inside."
+      },
+      "parent_task_id": { "type": "string", "minLength": 1 },
+      "depends_on": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      },
+      "review_for": { "type": "string", "minLength": 1 },
+      "rework_of": { "type": "string", "minLength": 1 },
+      "decision_ref": { "type": "string", "minLength": 1 },
+      "required_evidence": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      },
+      "evidence": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      },
+      "ledger_link_type": {
+        "type": "string",
+        "enum": ["task", "rework_task"]
+      },
+      "content": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "front_door_action",
+      "item_id",
+      "ledger_id",
+      "ledger_link_event",
+      "ledger_link_type",
+      "ledger_revision",
+      "task_event",
+      "task_id",
+      "task_team_state"
+    ],
+    "properties": {
+      "front_door_action": { "type": "string", "const": "create_task_from_planning_ledger" },
+      "item_id": { "type": "string", "minLength": 1 },
+      "ledger_id": { "type": "string", "minLength": 1 },
+      "ledger_link_event": { "type": "object" },
+      "ledger_link_type": { "type": "string", "enum": ["task", "rework_task"] },
+      "ledger_revision": { "type": "integer", "minimum": 1 },
+      "task_event": { "type": "object" },
+      "task_id": { "type": "string", "minLength": 1 },
+      "task_team_state": { "type": "object" }
+    },
+    "additionalProperties": false
+  }
+}

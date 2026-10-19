@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/coordinator/executor-capability-projection.json",
+  "title": "Coordinator executor-capability projection",
+  "description": "A read-only assertion of what Coordinator can dispatch, published by Coordinator at startup for Runtime to consume during wake_worker dispatch_preflight. Filesystem transport per ADR 0021.",
+  "type": "object",
+  "required": ["contract", "generated_at", "source", "capabilities"],
+  "properties": {
+    "contract": {
+      "type": "string",
+      "const": "executor_capability_projection_v1",
+      "description": "Schema version. Bump only on shape-breaking changes."
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp when Coordinator wrote this projection. Runtime compares against wall clock for freshness."
+    },
+    "source": {
+      "type": "object",
+      "required": ["coordinator_agent_id", "executor_config_path"],
+      "properties": {
+        "coordinator_agent_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "DATACORE_COORDINATOR_AGENT_ID at the time of publish. For audit only; Runtime does not gate on this."
+        },
+        "executor_config_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Resolved absolute path of the executor profile JSON Coordinator loaded. For audit only; Runtime does not read this path."
+        }
+      },
+      "additionalProperties": false
+    },
+    "capabilities": {
+      "type": "array",
+      "description": "One tuple per CLI executor profile. Non-CLI profiles are excluded. Sorted by profile_id for deterministic output.",
+      "items": {
+        "type": "object",
+        "required": ["profile_id", "target_agent", "projects", "phases", "task_types"],
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Coordinator's executor_id. Unique within the projection."
+          },
+          "target_agent": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The agent_id this profile is willing to dispatch as. Compared against task.assigned_to."
+          },
+          "mcp_tool_bundles": {
+            "oneOf": [
+              { "type": "null" },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "coordinator_operator",
+                    "front_door",
+                    "graph_specialist",
+                    "implementation_worker",
+                    "lifecycle_operator",
+                    "memory_specialist",
+                    "review_worker"
+                  ]
+                },
+                "uniqueItems": true
+              }
+            ],
+            "description": "Role-scoped MCP tool bundles this executor profile expects the target agent identity to hold. null is accepted for older v1 projections; current Coordinator emits a non-empty array."
+          },
+          "projects": {
+            "oneOf": [
+              { "type": "null" },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 },
+                "uniqueItems": true
+              }
+            ],
+            "description": "Allowlist of project names this profile will dispatch for. null means matches any project."
+          },
+          "phases": {
+            "oneOf": [
+              { "type": "null" },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 },
+                "uniqueItems": true
+              }
+            ],
+            "description": "Allowlist of phase names. null means matches any phase, including absent task.phase."
+          },
+          "task_types": {
+            "oneOf": [
+              { "type": "null" },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 },
+                "uniqueItems": true
+              }
+            ],
+            "description": "Allowlist of task_type names. null means matches any task_type, including absent task.task_type."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

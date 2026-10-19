@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/get_workers.json",
+  "title": "MCP tool: get_workers",
+  "name": "get_workers",
+  "description": "List Datacore worker identities from the canonical registry and the current best-effort live-presence view.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "cli": { "type": "string", "minLength": 1 },
+      "response_mode": {
+        "type": "string",
+        "enum": ["full", "compact"],
+        "description": "Optional response projection. Defaults to full. compact keeps worker identity/liveness essentials and omits repeated liveness_reason, heartbeat, launcher, and registration detail."
+      },
+      "state": {
+        "type": "string",
+        "enum": ["all", "registered", "live"]
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["count", "presence_source", "registry_source", "state_filter", "workers"],
+    "properties": {
+      "count": { "type": "integer", "minimum": 0 },
+      "state_filter": {
+        "type": "string",
+        "enum": ["all", "registered", "live"]
+      },
+      "registry_source": {
+        "type": "object",
+        "required": ["path", "status", "worker_count"],
+        "properties": {
+          "error": { "type": "string", "minLength": 1 },
+          "path": { "type": "string", "minLength": 1 },
+          "status": {
+            "type": "string",
+            "enum": ["loaded", "missing", "invalid"]
+          },
+          "worker_count": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": false
+      },
+      "presence_source": {
+        "type": "object",
+        "required": ["contract", "live_count", "path", "status"],
+        "properties": {
+          "contract": { "type": "string", "minLength": 1 },
+          "error": { "type": "string", "minLength": 1 },
+          "live_count": { "type": "integer", "minimum": 0 },
+          "path": { "type": "string", "minLength": 1 },
+          "status": {
+            "type": "string",
+            "enum": ["loaded", "missing", "invalid"]
+          }
+        },
+        "additionalProperties": false
+      },
+      "workers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["agent_id", "live", "liveness_state"],
+          "properties": {
+            "agent_id": { "type": "string", "minLength": 1 },
+            "cli": { "type": "string", "minLength": 1 },
+            "last_heartbeat_at": { "type": "string", "format": "date-time" },
+            "launcher": { "type": "string", "minLength": 1 },
+            "live": { "type": "boolean" },
+            "live_session_started_at": { "type": "string", "format": "date-time" },
+            "liveness_reason": { "type": "string", "minLength": 1 },
+            "liveness_state": {
+              "type": "string",
+              "enum": ["heartbeat_invalid", "heartbeat_live", "heartbeat_stale", "launcher_hint", "not_live"]
+            },
+            "model_alias": { "type": "string", "minLength": 1 },
+            "registered": { "type": "boolean" },
+            "stale_after_seconds": { "type": "integer", "minimum": 1 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "worker_summary": {
+        "description": "Summary of the returned worker projection plus the complete canonical registry count.",
+        "type": "object",
+        "required": ["by_liveness_state", "live_count", "registered_count", "total"],
+        "properties": {
+          "by_liveness_state": {
+            "description": "Counts by liveness state after applying the requested filters.",
+            "type": "object",
+            "additionalProperties": { "type": "integer", "minimum": 0 }
+          },
+          "live_count": {
+            "description": "Live workers after applying the requested filters.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "registered_count": {
+            "description": "Total identities in the canonical registry before state or CLI filtering.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "total": {
+            "description": "Workers returned after applying the requested filters.",
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  }
+}

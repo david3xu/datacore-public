@@ -1,0 +1,619 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/event-schemas/_task-context.json",
+  "title": "Task Event Context",
+  "type": "object",
+  "required": [
+    "task_id"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assigned_to": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "created",
+        "assigned",
+        "in_progress",
+        "completed",
+        "blocked",
+        "failed",
+        "rework"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workspace_intent": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "existing_repo",
+            "new_repo",
+            "scratch_artifact"
+          ]
+        },
+        "target_repo_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_github_repo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "forbidden_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "workspace_path": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "description": "Explicit workspace boundary for tasks that create or modify repositories."
+    },
+    "phase": {
+      "type": "string",
+      "enum": [
+        "research",
+        "design",
+        "decision",
+        "implementation",
+        "review",
+        "rework",
+        "close"
+      ]
+    },
+    "parent_task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "review_for": {
+      "type": "string",
+      "minLength": 1
+    },
+    "review_verdict": {
+      "type": "string",
+      "enum": [
+        "approved",
+        "rework_requested",
+        "escalated"
+      ]
+    },
+    "rework_of": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decision_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "executor_profile_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Coordinator executor profile override selected to disambiguate routing for this task."
+    },
+    "escalation_reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Structured explanation written by Coordinator (or another lifecycle owner) when a task is blocked or failed because of an unrecoverable lifecycle condition (e.g. no executor profile matches). Surfaced through lifecycle_readiness as escalation_reason on the task_blocked blocker."
+    },
+    "escalation_requested": {
+      "type": "boolean",
+      "description": "Set by a worker that blocks a task because it hit its capability ceiling at a cheaper tier; the Coordinator escalation watchdog forks a retry at task_complexity=complex."
+    },
+    "original_complexity": {
+      "type": "string",
+      "enum": ["routine", "complex"],
+      "description": "The task_complexity a worker was dispatched at when it requested escalation."
+    },
+    "task_complexity": {
+      "type": "string",
+      "enum": ["routine", "complex"],
+      "description": "Dispatch tier for the task: routine lets the host worker bridge apply cheaper model tiering, complex runs at the premium tier. Written by the escalation watchdog on a retry."
+    },
+    "retry_attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Which retry of retry_root this task is; written by the Coordinator watchdogs when they fork a retry."
+    },
+    "retry_of": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The task this retry replaces."
+    },
+    "retry_reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the Coordinator forked this retry."
+    },
+    "retry_root": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The first task in the retry chain; every retry id is derived from it."
+    },
+    "superseded_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The retry that replaced this task; written when the Coordinator retires the original."
+    },
+    "datacore_escalation_attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Escalation watchdog attempt number carried on the retry it forks."
+    },
+    "datacore_escalation_reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the escalation watchdog forked the retry."
+    },
+    "datacore_escalation_requested_by_watchdog": {
+      "type": "boolean",
+      "description": "Marks a retry forked by the escalation watchdog."
+    },
+    "datacore_escalation_worker_reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The escalation_reason the worker gave, copied onto the retry."
+    },
+    "datacore_recovery_attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Recovery watchdog attempt number carried on the retry it forks."
+    },
+    "datacore_recovery_actual_failure_class": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The failure class the recovery watchdog observed on the original."
+    },
+    "datacore_recovery_expected_failure_class": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The failure class the operator's recovery request named."
+    },
+    "datacore_recovery_requested_by_watchdog": {
+      "type": "boolean",
+      "description": "Marks a retry forked by the recovery watchdog."
+    },
+    "datacore_recovery_reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the worker-session watchdog forked the retry (for example a stale worker session)."
+    },
+    "datacore_recovery_requested": {
+      "type": "boolean",
+      "description": "Marks a retry forked by the worker-session watchdog."
+    },
+    "datacore_recovery_continue_prompt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Instructions the worker-session watchdog gives the resumed worker."
+    },
+    "datacore_recovery_external_session_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The stale worker session the retry resumes from."
+    },
+    "datacore_recovery_worker_session_event_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The worker_session event the watchdog judged stale."
+    },
+    "datacore_recovery_worker_tool": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The worker tool whose session went stale."
+    },
+    "required_evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "research_gate_v1": {
+      "type": "object",
+      "required": [
+        "sources",
+        "version_capture",
+        "fit_decision",
+        "revalidation_rule"
+      ],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "version_capture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capability_matrix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "risk_notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "fit_decision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revalidation_rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "description": "Machine-readable research freshness gate evidence for fast-moving framework, SDK, cloud, or security-sensitive work."
+    },
+    "language_runtime_gate_v1": {
+      "type": "object",
+      "required": [
+        "runtime_version",
+        "build_command",
+        "test_command",
+        "interop_boundary"
+      ],
+      "properties": {
+        "runtime_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "package_versions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "build_command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "test_command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "developer_setup": {
+          "type": "string",
+          "minLength": 1
+        },
+        "interop_boundary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "auth_model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deployment_shape": {
+          "type": "string",
+          "minLength": 1
+        },
+        "error_mapping": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "description": "Machine-readable language/runtime gate evidence for new-runtime or cross-language work."
+    },
+    "contract_gate_v1": {
+      "type": "object",
+      "required": [
+        "contract_artifacts",
+        "compatibility_proof",
+        "owner"
+      ],
+      "properties": {
+        "contract_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "fixtures": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "compatibility_proof": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "review_notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "description": "Machine-readable contract/interface gate evidence for schema, fixture, and cross-boundary compatibility work."
+    },
+    "architecture_security_review_gate_v1": {
+      "type": "object",
+      "required": [
+        "review_scope",
+        "checks",
+        "verdict"
+      ],
+      "properties": {
+        "review_scope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "rework_requested",
+            "escalated"
+          ]
+        },
+        "reviewer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "description": "Machine-readable architecture/security review gate evidence for tenant, auth, data, action, approval, or external side-effect boundaries."
+    },
+    "memory_compression": {
+      "type": "object",
+      "required": [
+        "retrieval",
+        "event_ids"
+      ],
+      "properties": {
+        "retrieval": {
+          "type": "string",
+          "const": "memory"
+        },
+        "candidate_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "source_event_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "latest_briefing_event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origin_session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "research",
+            "design",
+            "decision",
+            "implementation",
+            "review",
+            "rework",
+            "close"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memory_kind": {
+          "type": "string",
+          "enum": [
+            "observation",
+            "conversation_summary",
+            "session_briefing",
+            "lesson",
+            "decision",
+            "manual_note"
+          ]
+        },
+        "content_hash": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "auth_mode": {
+      "type": "string",
+      "enum": [
+        "agent_token",
+        "legacy_shared_key"
+      ]
+    },
+    "authenticated_agent_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "forwarded_agent_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "legacy_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Caller-owned structured metadata for workflow-specific context. Runtime stores it but does not interpret it.",
+      "additionalProperties": true
+    },
+    "import_meta": {
+      "type": "object",
+      "properties": {
+        "original_event_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "original_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "original_timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "original_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshot_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "synthetic": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "original_event_id",
+        "original_source",
+        "original_timestamp",
+        "original_type",
+        "project_source",
+        "snapshot_kind"
+      ],
+      "additionalProperties": false
+    },
+    "launch_workspace": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Host workspace selected by a dispatch adapter when launching a worker process."
+    },
+    "host_bridge_log_path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Host-local log path for a worker launch accepted by the host worker bridge."
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": "review"
+          }
+        },
+        "required": [
+          "phase"
+        ]
+      },
+      "then": {
+        "required": [
+          "review_for"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": "rework"
+          }
+        },
+        "required": [
+          "phase"
+        ]
+      },
+      "then": {
+        "required": [
+          "rework_of"
+        ]
+      }
+    }
+  ]
+}

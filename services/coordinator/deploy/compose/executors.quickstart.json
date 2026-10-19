@@ -1,0 +1,70 @@
+[
+  {
+    "executor_id": "quickstart-implementation-worker",
+    "mode": "cli",
+    "target_agent": "worker-main",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/compose/complete-task.sh"
+    ],
+    "env_allowlist": [
+      "WORKER_RUNTIME_URL",
+      "WORKER_RUNTIME_TOKEN"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 2,
+    "max_parallelism": 1
+  },
+  {
+    "executor_id": "quickstart-review-worker",
+    "mode": "cli",
+    "target_agent": "reviewer-main",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/compose/complete-task.sh"
+    ],
+    "env_allowlist": [
+      "WORKER_RUNTIME_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "REVIEWER_RUNTIME_TOKEN"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 2,
+    "max_parallelism": 1
+  },
+  {
+    "executor_id": "quickstart-memory-compression-worker",
+    "mode": "cli",
+    "target_agent": "memory-compression-worker",
+    "mcp_tool_bundles": [
+      "memory_specialist"
+    ],
+    "task_types": [
+      "memory.compression"
+    ],
+    "command": [
+      "bun",
+      "-e",
+      "const mod = await import('@datacore/memory-tools/memory-compression-worker'); process.exit(await mod.main());"
+    ],
+    "env_allowlist": [
+      "WORKER_RUNTIME_URL",
+      "WORKER_RUNTIME_TOKEN"
+    ],
+    "timeout_seconds": 60,
+    "retry_budget": 1,
+    "max_parallelism": 1
+  }
+]

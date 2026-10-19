@@ -1,0 +1,65 @@
+name: runtime-check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/runtime-check.yml"
+      - "services/runtime/**"
+      - "packages/platform-contracts/**"
+      - "packages/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/runtime-check.yml"
+      - "services/runtime/**"
+      - "packages/platform-contracts/**"
+      - "packages/**"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/runtime
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: datacore
+          POSTGRES_USER: datacore
+          POSTGRES_PASSWORD: ci-test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U datacore -d datacore"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATACORE_TEST_DATABASE_URL: postgres://datacore:ci-test-password@localhost:5432/datacore
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3"
+
+      - name: Install workspace dependencies
+        working-directory: .
+        run: bun run install:workspace
+
+      - name: Run package test lanes
+        working-directory: .
+        run: bun run test:packages
+
+      - name: Run self-contained check lane
+        run: bun run check
+
+      - name: Run DB-backed test lane
+        run: bun run test:db

@@ -1,0 +1,12 @@
+.git
+.github
+node_modules
+coverage
+dist
+tests
+docs
+.DS_Store
+*.log
+.env
+deploy/compose/.env
+deploy/compose/coordinator.env

@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/http/memory-compression-candidates-response.json",
+  "title": "Memory compression candidates response",
+  "type": "object",
+  "required": [
+    "candidates",
+    "count",
+    "filters",
+    "project",
+    "read_model",
+    "source_event_count"
+  ],
+  "properties": {
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_event_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "filters": {
+      "$ref": "#/$defs/filters"
+    },
+    "read_model": {
+      "$ref": "#/$defs/read_model"
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/candidate"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "filters": {
+      "type": "object",
+      "properties": {
+        "memory_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origin_session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "phase": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "redaction_state": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "read_model": {
+      "type": "object",
+      "required": [
+        "kind",
+        "projection",
+        "rebuild_required",
+        "scheduler_required",
+        "source_of_truth"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "runtime_event_scan"
+        },
+        "projection": {
+          "type": "string",
+          "const": "derived_in_request"
+        },
+        "rebuild_required": {
+          "type": "boolean",
+          "const": false
+        },
+        "scheduler_required": {
+          "type": "boolean",
+          "const": false
+        },
+        "source_of_truth": {
+          "type": "string",
+          "const": "events"
+        }
+      },
+      "additionalProperties": false
+    },
+    "latest_briefing": {
+      "type": "object",
+      "required": [
+        "event_id",
+        "source",
+        "summary_of_event_count",
+        "summary_of_event_ids",
+        "timestamp"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary_of_event_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "summary_of_event_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "candidate": {
+      "type": "object",
+      "required": [
+        "candidate_id",
+        "compression_recommended",
+        "event_count",
+        "event_ids",
+        "filters",
+        "latest_briefing",
+        "latest_source_timestamp",
+        "reason",
+        "uncompressed_event_count",
+        "uncompressed_event_ids"
+      ],
+      "properties": {
+        "candidate_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compression_recommended": {
+          "type": "boolean"
+        },
+        "event_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "event_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "filters": {
+          "$ref": "#/$defs/filters"
+        },
+        "latest_briefing": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/latest_briefing"
+            }
+          ]
+        },
+        "latest_source_timestamp": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "date-time"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "no_source_events",
+            "no_linked_briefing",
+            "new_events_since_latest_briefing",
+            "fresh"
+          ]
+        },
+        "uncompressed_event_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "uncompressed_event_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

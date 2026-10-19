@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/http/_auth.json",
+  "title": "Datacore HTTP authentication contract",
+  "type": "object",
+  "required": [
+    "authorization_header",
+    "forbidden_conditions",
+    "forwarded_identity_header",
+    "legacy_shared_key_behavior",
+    "scopes"
+  ],
+  "properties": {
+    "authorization_header": {
+      "type": "object",
+      "required": ["format", "required"],
+      "properties": {
+        "format": { "const": "Authorization: Bearer <token>" },
+        "required": { "const": true }
+      },
+      "additionalProperties": false
+    },
+    "forwarded_identity_header": {
+      "type": "object",
+      "required": ["header", "requires_scope"],
+      "properties": {
+        "header": { "const": "X-Datacore-Forwarded-Agent" },
+        "requires_scope": { "const": "forward_identity" }
+      },
+      "additionalProperties": false
+    },
+    "legacy_shared_key_behavior": {
+      "type": "object",
+      "required": ["allows_forwarded_identity", "authenticated_agent_id"],
+      "properties": {
+        "allows_forwarded_identity": { "const": false },
+        "authenticated_agent_id": { "const": "legacy-shared" }
+      },
+      "additionalProperties": false
+    },
+    "forbidden_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "missing_required_scope",
+          "forwarded_identity_without_scope",
+          "forwarded_identity_with_legacy_shared_key",
+          "write_source_mismatch"
+        ]
+      },
+      "minItems": 1
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "events:read",
+          "events:write",
+          "tasks:read",
+          "tasks:write",
+          "facts:read",
+          "facts:rebuild",
+          "forward_identity",
+          "admin"
+        ]
+      },
+      "minItems": 1
+    }
+  },
+  "additionalProperties": false
+}

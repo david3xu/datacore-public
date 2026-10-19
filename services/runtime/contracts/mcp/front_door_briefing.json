@@ -1,0 +1,626 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/front_door_briefing.json",
+  "title": "MCP tool: front_door_briefing",
+  "name": "front_door_briefing",
+  "description": "Front-door read-side briefing. Joins listTasks, getTaskTeamState (per active task), listFacts(type=decision), listFacts(type=lesson), and listWorkers into one project-scoped response so a Claude Desktop front door can orient in one round-trip instead of five. This is a thin join with no synthesis or recommendations beyond surfacing existing Runtime-owned readiness and blocker signals. The response also carries product-safe role guidance and the product-owned AI worker catalog so front-door AIs can choose workers without reading private source docs.",
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "project"
+    ],
+    "properties": {
+      "project": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Required. Scopes the briefing to this project. The front door never selects a default project (ADR 0019); pass an explicit project, or \"*\" to query across all projects."
+      },
+      "task_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Optional. When provided, the briefing scopes its task view to this task only."
+      },
+      "decisions_limit": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 50
+      },
+      "lessons_limit": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 50
+      },
+      "response_mode": {
+        "type": "string",
+        "enum": [
+          "full",
+          "compact"
+        ],
+        "description": "Optional response projection. Defaults to full. compact keeps briefing structure but replaces verbose worker catalog guidance and worker detail with smaller references/summaries."
+      },
+      "task_limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "project_context",
+      "active_tasks_by_phase",
+      "blockers",
+      "next_steps",
+      "role_guidance",
+      "task_team_states",
+      "workers",
+      "worker_liveness_caveat",
+      "recent_decisions",
+      "recent_lessons",
+      "cache_hints"
+    ],
+    "properties": {
+      "project_context": {
+        "type": "object",
+        "required": [
+          "project",
+          "source"
+        ],
+        "properties": {
+          "project": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "explicit_argument"
+            ]
+          },
+          "scoped_to_task_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "active_tasks_by_phase": {
+        "type": "object",
+        "description": "Active tasks grouped by lifecycle phase. Tasks without a phase appear under 'unphased'.",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "task_id",
+              "status"
+            ],
+            "properties": {
+              "task_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "summary": {
+                "type": "string"
+              },
+              "phase": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "assigned_to": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "task_type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "updated_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "blockers": {
+        "type": "array",
+        "description": "Flat list of lifecycle blockers across active tasks, sourced from each task's getTaskTeamState lifecycleReadiness.blockers.",
+        "items": {
+          "type": "object",
+          "required": [
+            "task_id",
+            "category",
+            "reason"
+          ],
+          "properties": {
+            "task_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "active_rework",
+                "missing_workspace_intent",
+                "missing_decision_readiness",
+                "missing_lesson_capture",
+                "missing_required_evidence",
+                "missing_review_verdict",
+                "no_eligible_worker",
+                "unsafe_workspace_target",
+                "task_blocked"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "escalation_reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "missing_evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "related_task_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "next_steps": {
+        "type": "array",
+        "description": "Tasks that are ready to advance per Runtime's existing readiness signals. No new ranking heuristic is applied; entries are surfaced when the task's wakeReadiness.state == 'ready' or lifecycleReadiness.ready == true.",
+        "items": {
+          "type": "object",
+          "required": [
+            "task_id",
+            "hint"
+          ],
+          "properties": {
+            "task_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "phase": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "role_guidance": {
+        "type": "object",
+        "required": [
+          "contract",
+          "assignment_patterns",
+          "memory_access_patterns"
+        ],
+        "properties": {
+          "contract": {
+            "type": "string",
+            "const": "datacore_ai_team_role_guidance_v4"
+          },
+          "front_door_identity": {
+            "type": "string",
+            "minLength": 1
+          },
+          "front_door_rules": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "role_boundaries": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "assignment_patterns": {
+            "type": "object",
+            "required": [
+              "implementation",
+              "rework",
+              "review",
+              "design",
+              "coordination"
+            ],
+            "properties": {
+              "implementation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rework": {
+                "type": "string",
+                "minLength": 1
+              },
+              "review": {
+                "type": "string",
+                "minLength": 1
+              },
+              "design": {
+                "type": "string",
+                "minLength": 1
+              },
+              "coordination": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "worker_catalog": {
+            "type": "array",
+            "description": "Product-owned AI worker selection catalog surfaced to front-door clients. Each entry lists its supported model aliases; default model fields appear only when a family has a configured default.",
+            "items": {
+              "type": "object",
+              "required": [
+                "cli",
+                "model_aliases",
+                "lifecycle_slices",
+                "phases",
+                "primary_use",
+                "strengths",
+                "avoid_first_when",
+                "known_issue",
+                "handling_rule",
+                "support_status"
+              ],
+              "properties": {
+                "cli": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "default_model_alias": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "default_worker_pattern": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "model_aliases": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "lifecycle_slices": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "phases": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "primary_use": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "strengths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "avoid_first_when": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "known_issue": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "handling_rule": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "support_status": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "worker_catalog_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "memory_access_patterns": {
+            "type": "object",
+            "description": "Phase 5 lazy memory access patterns. Tells workers and operators which Runtime tool to call when they need context, in declared cost order. Concrete recipes consumers can pick from programmatically.",
+            "required": [
+              "default_strategy",
+              "tool_cost_signal",
+              "recipes",
+              "anti_patterns"
+            ],
+            "properties": {
+              "default_strategy": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Advisory copy: when to use briefing vs search."
+              },
+              "tool_cost_signal": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Tools ranked by cost, cheapest first."
+              },
+              "recipes": {
+                "type": "array",
+                "description": "Actionable recipes for common context-fetch intents.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "intent",
+                    "tool",
+                    "params",
+                    "example"
+                  ],
+                  "properties": {
+                    "intent": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "tool": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "params": {
+                      "type": "object"
+                    },
+                    "example": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "anti_patterns": {
+                "type": "array",
+                "description": "Behaviors workers should avoid when accessing memory.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "task_team_states": {
+        "type": "array",
+        "description": "Full TaskTeamState for each active task in the briefing window. Same shape as get_task_team_state.",
+        "items": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "workers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "agent_id",
+            "live",
+            "liveness_state"
+          ],
+          "properties": {
+            "agent_id": {
+              "type": "string"
+            },
+            "last_heartbeat_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "live": {
+              "type": "boolean"
+            },
+            "registered": {
+              "type": "boolean"
+            },
+            "cli": {
+              "type": "string"
+            },
+            "model_alias": {
+              "type": "string"
+            },
+            "live_session_started_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "liveness_reason": {
+              "type": "string"
+            },
+            "liveness_state": {
+              "type": "string",
+              "enum": [
+                "heartbeat_invalid",
+                "heartbeat_live",
+                "heartbeat_stale",
+                "launcher_hint",
+                "not_live"
+              ]
+            },
+            "stale_after_seconds": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "worker_summary": {
+        "type": "object",
+        "required": [
+          "by_liveness_state",
+          "live_count",
+          "registered_count",
+          "total"
+        ],
+        "properties": {
+          "by_liveness_state": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "live_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "registered_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "worker_liveness_caveat": {
+        "type": "string",
+        "description": "Plain-text caveat about how to interpret the live flag. Always present so callers cannot accidentally treat liveness as ground truth."
+      },
+      "recent_decisions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "fact_id",
+            "summary",
+            "timestamp"
+          ],
+          "properties": {
+            "fact_id": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "timestamp": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "recent_lessons": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "fact_id",
+            "summary",
+            "timestamp"
+          ],
+          "properties": {
+            "fact_id": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "timestamp": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "cache_hints": {
+        "type": "object",
+        "description": "Phase 4.5 contract: names the response fields that hold the same logical value across multiple calls in a typical session, so consumers can apply provider-specific prompt-cache markers. Forward-compatible via schema_version.",
+        "required": [
+          "schema_version",
+          "stable_fields"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "description": "Bumped only when the cache_hints contract changes semantically. v1: { schema_version, stable_fields[] }."
+          },
+          "stable_fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Top-level field names in this response object whose value is stable across sessions. Consumers may cache these. Any field not listed must be treated as variable."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  }
+}

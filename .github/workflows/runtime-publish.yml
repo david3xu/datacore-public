@@ -1,0 +1,148 @@
+name: runtime-publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/runtime-publish.yml"
+      - "services/runtime/**"
+      - "packages/platform-contracts/**"
+  # Image publication is only reachable by explicitly dispatching a release tag.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/runtime
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Refresh release tags
+        run: git fetch --force --tags origin
+
+      - name: Read release metadata
+        id: release
+        run: |
+          node <<'NODE' >> "$GITHUB_OUTPUT"
+          const pkg = require("./package.json");
+          const configuredImageRepository = pkg.datacore.imageRepository;
+          const imageRepository = configuredImageRepository.includes("/")
+            ? configuredImageRepository
+            : `ghcr.io/${process.env.GITHUB_REPOSITORY}`;
+          console.log(`image_repo=${imageRepository.toLowerCase()}`);
+          console.log(`runtime_version=${pkg.version}`);
+          console.log(`bundle_archive=services/runtime/dist/customer-bundle/datacore-${pkg.version}-customer-bundle.tar.gz`);
+          console.log(`bundle_checksum=services/runtime/dist/customer-bundle/datacore-${pkg.version}-customer-bundle.tar.gz.sha256`);
+          NODE
+
+      - name: Set up QEMU for multi-arch builds
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install workspace dependencies
+        working-directory: .
+        run: bun run install:workspace
+
+      - name: Verify adjacent-version upgrade path
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: bun run upgrade-proof
+
+      - name: Compute image tags and labels
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.release.outputs.image_repo }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,prefix=main-,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+
+      - name: Build local proof image
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: services/runtime/Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: datacore-runtime-ci:${{ github.sha }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build and push release image
+        if: startsWith(github.ref, 'refs/tags/v')
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: services/runtime/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Select proof image
+        id: proof-image
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "image=${{ steps.release.outputs.image_repo }}@${{ steps.build.outputs.digest }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "image=datacore-runtime-ci:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify image via release bar
+        env:
+          DATACORE_RB_IMAGE: ${{ steps.proof-image.outputs.image }}
+        run: bun run release-bar
+
+      - name: Verify image via backup/restore proof
+        env:
+          DATACORE_BR_IMAGE: ${{ steps.proof-image.outputs.image }}
+          DATACORE_BR_PROJECT: runtime-backup-restore-proof
+        run: bun run backup-restore-proof
+
+      - name: Verify image via observability proof
+        env:
+          DATACORE_OBS_IMAGE: ${{ steps.proof-image.outputs.image }}
+        run: bun run observability-proof
+
+      - name: Build customer bundle
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: bun run build:customer-bundle
+
+      - name: Publish customer bundle release asset
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: |
+            ${{ steps.release.outputs.bundle_archive }}
+            ${{ steps.release.outputs.bundle_checksum }}

@@ -1,0 +1,40 @@
+Sessions analyzed: 21
+Total context-bearing bytes: 6,038,248 ≈ 1,509,562 tokens
+
+Context breakdown by category:
+Category                                            tokens      %
+----------------------------------------------------------------------
+function_call_output                               671,514  44.5%
+reasoning                                          397,006  26.3%
+developer_bootstrap_skills                         125,238   8.3%
+session_meta_envelope                               79,953   5.3%
+custom_tool_call                                    64,156   4.2%
+function_call_args                                  46,267   3.1%
+developer_bootstrap_memory                          39,327   2.6%
+turn_context                                        25,350   1.7%
+user_agents_md                                      22,281   1.5%
+assistant_message                                   12,954   0.9%
+developer_bootstrap_plugins                         11,550   0.8%
+user_bridge_prompt                                   7,388   0.5%
+custom_tool_call_output                              3,470   0.2%
+developer_bootstrap_permissions                      1,900   0.1%
+user_env_context                                     1,087   0.1%
+user_other_user_text                                   115   0.0%
+----------------------------------------------------------------------
+TOTAL                                            1,509,562  100.0%
+
+Cold-start overhead total: 280,251 tokens across 21 sessions (~13,345 per cold start)
+
+function_call_output by tool name:
+tool                                  calls      tokens
+exec_command                            601     509,752
+write_stdin                              52      86,664
+warm_start                               16      49,909
+get_tasks                                 7      18,261
+update_task                              23       2,871
+log_event                                23       2,695
+send_to_review                            1         638
+search                                    4         614
+get_questions                             2          61
+update_plan                              14          42
+list_mcp_resources                        1           4

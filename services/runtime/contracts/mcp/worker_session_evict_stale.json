@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/worker_session_evict_stale.json",
+  "title": "MCP tool: worker_session_evict_stale",
+  "name": "worker_session_evict_stale",
+  "description": "Evict stale worker sessions by appending a closed state event for each session whose last_used_at exceeds the configured retention window. Append-only and idempotent.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "scan_limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2000,
+        "description": "Maximum number of raw worker_session events to scan. Defaults to 2000."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["evicted", "evicted_session_event_ids", "scanned"],
+    "properties": {
+      "evicted": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "evicted_session_event_ids": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "scanned": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "additionalProperties": true
+  }
+}

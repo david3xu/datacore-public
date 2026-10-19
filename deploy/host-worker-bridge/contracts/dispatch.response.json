@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "accepted": {
+          "const": true
+        },
+        "agent_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "launcher": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "log_path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "pid": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "workspace": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "accepted",
+        "agent_id",
+        "launcher",
+        "log_path",
+        "pid",
+        "workspace"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "error": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "type": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "type": "object"
+    }
+  ]
+}

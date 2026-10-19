@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/event-schemas/session_briefing.json",
+  "title": "Session Briefing Event Input",
+  "type": "object",
+  "required": [
+    "source",
+    "type",
+    "content"
+  ],
+  "properties": {
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "const": "session_briefing"
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1
+    },
+    "context": {
+      "$ref": "./_memory-context.json"
+    }
+  },
+  "additionalProperties": false
+}

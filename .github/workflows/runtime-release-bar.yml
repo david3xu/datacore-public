@@ -1,0 +1,77 @@
+name: runtime-release-bar
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_ref:
+        description: "Image reference to verify (default: build locally from this commit)"
+        required: false
+        default: ""
+  push:
+    branches: ["release/*"]
+    paths:
+      - ".github/workflows/runtime-release-bar.yml"
+      - "services/runtime/**"
+      - "packages/platform-contracts/**"
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  release-bar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: services/runtime
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3"
+
+      - name: Install workspace dependencies
+        working-directory: .
+        run: bun run install:workspace
+
+      - name: Log in to GHCR when verifying a published image
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.image_ref != '' }}
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build runtime image from imported monorepo sources
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.image_ref == '' }}
+        working-directory: .
+        run: docker build -f services/runtime/Dockerfile -t datacore:release-bar .
+
+      - name: Use the supplied image_ref
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.image_ref != '' }}
+        run: |
+          docker pull "${{ github.event.inputs.image_ref }}"
+          docker tag "${{ github.event.inputs.image_ref }}" datacore:release-bar
+
+      - name: Run the six-box verification
+        env:
+          DATACORE_RB_IMAGE: datacore:release-bar
+        run: bun run scripts/release-bar.ts
+
+      - name: Capture runtime logs on failure
+        if: failure()
+        run: |
+          docker logs datacore-rb-runtime 2>&1 | tail -100 || true
+          docker logs datacore-rb-pg 2>&1 | tail -50 || true
+
+      - name: Tear down
+        if: always()
+        run: |
+          docker rm -f datacore-rb-runtime datacore-rb-pg 2>/dev/null || true
+          docker network rm datacore-rb_default 2>/dev/null || true
+          docker volume rm datacore-rb_datacore-data datacore-rb_postgres-data 2>/dev/null || true

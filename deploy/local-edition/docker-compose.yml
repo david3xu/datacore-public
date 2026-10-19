@@ -1,0 +1,130 @@
+services:
+  runtime:
+    image: "${DATACORE_RUNTIME_IMAGE}"
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${DATACORE_HTTP_PORT}:${DATACORE_HTTP_PORT}"
+    env_file:
+      - .env
+    volumes:
+      - "${DATACORE_HOME}/runtime:/var/lib/datacore"
+      # Read-only mount of Coordinator's executor-capability projection
+      # (ADR 0021). Runtime reads this for wake_worker dispatch_preflight;
+      # it never writes here. The path matches Coordinator's write path
+      # so DEFAULT_PROJECTION_PATH works on both sides without any env
+      # override, and the same host directory backs both mounts.
+      - "${DATACORE_HOME}/coordinator:/var/lib/datacore/coordinator:ro"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS http://localhost:$${DATACORE_HTTP_PORT}/health || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  postgres:
+    image: "${POSTGRES_IMAGE}"
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: datacore
+      POSTGRES_USER: datacore
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+    volumes:
+      - "${DATACORE_HOME}/postgres:/var/lib/postgresql/data"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U datacore -d datacore"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  coordinator:
+    image: "${DATACORE_COORDINATOR_IMAGE}"
+    restart: unless-stopped
+    depends_on:
+      runtime:
+        condition: service_healthy
+    env_file:
+      - generated/coordinator.env
+    environment:
+      DATACORE_COORDINATOR_PROJECT_SCOPE: "${DATACORE_COORDINATOR_PROJECT_SCOPE}"
+    ports:
+      - "127.0.0.1:${COORDINATOR_HTTP_PORT}:${COORDINATOR_HTTP_PORT}"
+    volumes:
+      # Coordinator publishes its executor-capability projection here
+      # (ADR 0021). Runtime read-mounts the same host directory at the
+      # same in-container path, so DEFAULT_PROJECTION_PATH works on
+      # both sides without any env override.
+      - "${DATACORE_HOME}/coordinator:/var/lib/datacore/coordinator"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS http://localhost:$${DATACORE_HTTP_PORT}/ready || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  provider:
+    image: "${DATACORE_GATEWAY_IMAGE}"
+    command: ["bun", "run", "dist/openai-compatible-stub.js"]
+    restart: unless-stopped
+    environment:
+      PROVIDER_STUB_API_KEY: "${PROVIDER_STUB_API_KEY}"
+      PROVIDER_STUB_PORT: "${PROVIDER_STUB_PORT}"
+    ports:
+      - "127.0.0.1:${PROVIDER_STUB_PORT}:${PROVIDER_STUB_PORT}"
+
+  gateway:
+    image: "${DATACORE_GATEWAY_IMAGE}"
+    restart: unless-stopped
+    depends_on:
+      runtime:
+        condition: service_healthy
+      provider:
+        condition: service_started
+    env_file:
+      - generated/gateway.env
+    ports:
+      - "127.0.0.1:${GATEWAY_HTTP_PORT}:${GATEWAY_HTTP_PORT}"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS http://localhost:$${DATACORE_HTTP_PORT}/ready || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  # Optional local model proxy. The built-in official CLI worker profiles use
+  # their native provider logins and do not require this service.
+  litellm:
+    profiles: ["litellm"]
+    image: "${DATACORE_LITELLM_IMAGE}"
+    restart: unless-stopped
+    command: ["--config", "/app/config.yaml", "--port", "${DATACORE_LITELLM_PORT}"]
+    env_file:
+      - generated/litellm.env
+    ports:
+      - "127.0.0.1:${DATACORE_LITELLM_PORT}:${DATACORE_LITELLM_PORT}"
+    volumes:
+      - "./generated/litellm-config.yaml:/app/config.yaml:ro"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python3 -c \"import urllib.request,sys; r=urllib.request.urlopen('http://localhost:${DATACORE_LITELLM_PORT}/health/liveliness', timeout=3); sys.exit(0 if r.status==200 else 1)\" || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s

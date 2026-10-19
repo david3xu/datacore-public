@@ -1,0 +1,11 @@
+{
+  "default_action": "deny",
+  "rules": [
+    {
+      "rule_id": "operator-supplied-agent-openai-compatible",
+      "agents": ["operator-supplied-caller-agent-id"],
+      "providers": ["openai-compatible"],
+      "models": ["gpt-4o-mini"]
+    }
+  ]
+}

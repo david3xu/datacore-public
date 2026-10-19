@@ -1,0 +1,60 @@
+.DS_Store
+dist/
+node_modules/
+target/
+clients/*/node_modules/
+clients/*/out/
+clients/*/out-test/
+clients/vscode/.vscode-test/
+services/*/node_modules/
+packages/*/node_modules/
+
+.env
+docs/phd-research/.phd-notion-sync.env
+deploy/compose/.env
+deploy/compose/coordinator.env
+deploy/compose/gateway.env
+services/*/deploy/compose/.env
+services/*/deploy/compose/coordinator.env
+services/*/deploy/compose/gateway.env
+services/*/deploy/compose/runtime-data/
+services/coordinator/deploy/ai-team/*.generated.json
+
+# Local proof / audit artifacts
+.tmp/
+services/runtime/.tmp/
+services/runtime/.tmp-*/
+
+# Root compose generated runtime state
+deploy/compose/runtime-data/
+
+# Host worker bridge local runtime state
+deploy/compose/host-worker-bridge/*.log
+deploy/compose/host-worker-bridge/*.pid
+deploy/compose/host-worker-bridge/runs/
+
+# Python / local support caches
+__pycache__/
+*.py[cod]
+
+# Local Edition generated state
+deploy/local-edition/generated/
+deploy/local-edition/runtime-data/
+deploy/local-edition/**/*.log
+.aider*
+
+# Developer-local codex MCP config (contains bearer tokens)
+.codex/
+
+# Private local agent state and records are never public source.
+.claude/
+.obsidian/
+*.log
+*.pid
+.env.*
+!.env.example
+!**/.env.example
+!**/*.env.example
+*.sqlite
+*.sqlite3
+*.db

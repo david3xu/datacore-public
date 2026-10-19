@@ -1,0 +1,89 @@
+# End-to-end Local Edition install + doctor smoke test.
+#
+# Runs scripts/ci-local-edition-smoke.sh on ubuntu-latest. The script
+# is the canonical implementation; this workflow is a thin invocation
+# layer so the same code path runs locally on a dev workstation and
+# in CI without divergent assumptions.
+#
+# Verification-gap fix roadmap step 4 (verification gap: install
+# regressions silently surviving the workspace because no automated
+# test exercised the full bundle → extract → install → doctor loop).
+#
+# Triggers:
+#   - Every push to main (smoke the just-merged release)
+#   - Every PR against main (gate merges that break install/doctor)
+#   - Manual dispatch (operator-led pre-release rehearsal)
+#
+# Secrets (optional):
+#   DATACORE_AZURE_OPENAI_ENDPOINT
+#   DATACORE_AZURE_OPENAI_API_KEY
+#     If set on the repository, the smoke uses these real credentials.
+#     If absent, the smoke script falls back to synthetic stubs (the
+#     install completes and doctor verifies structural correctness;
+#     real Azure dispatch is not exercised — that requires the live
+#     credentials and is out of scope for the install smoke).
+
+name: local-edition-smoke
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout platform repository
+        uses: actions/checkout@v4
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3"
+
+      - name: Verify docker is available
+        # ubuntu-latest runners ship docker; this is defensive in case
+        # the runner image changes and docker becomes a setup step.
+        run: |
+          docker version
+          docker compose version
+          docker info >/dev/null
+
+      - name: Install npm dependencies for the bundle build
+        # The bundle build runs the runtime + coordinator + gateway
+        # docker builds, which need their own node_modules populated.
+        # Use the same bun install the source-side tests do.
+        run: bun install --frozen-lockfile
+
+      - name: Run end-to-end Local Edition smoke
+        env:
+          DATACORE_AZURE_OPENAI_ENDPOINT: ${{ secrets.DATACORE_AZURE_OPENAI_ENDPOINT }}
+          DATACORE_AZURE_OPENAI_API_KEY: ${{ secrets.DATACORE_AZURE_OPENAI_API_KEY }}
+          # Use port offset 0 — the GHA runner has no concurrent
+          # datacore stack to collide with, and using the default ports
+          # matches what real operators see.
+          CI_SMOKE_PORT_OFFSET: "0"
+          # Keep the work dir on failure so the post-mortem step below
+          # can attach install.log + doctor.log + bundle-build.log.
+          CI_SMOKE_KEEP_DIR: "1"
+        run: bash scripts/ci-local-edition-smoke.sh
+
+      - name: Upload smoke post-mortem logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-smoke-postmortem-${{ github.run_id }}
+          path: |
+            /home/runner/.cache/datacore-ci-smoke/run.*/bundle-build.log
+            /home/runner/.cache/datacore-ci-smoke/run.*/install.log
+            /home/runner/.cache/datacore-ci-smoke/run.*/doctor.log
+          if-no-files-found: ignore
+          retention-days: 7

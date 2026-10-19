@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/instantiate_template.json",
+  "title": "MCP tool: instantiate_template",
+  "name": "instantiate_template",
+  "description": "Materialize a saved workflow template into a new task_start event. Caller-provided overrides win over template defaults. The produced event carries template_id and template_version in its context for audit correlation.",
+  "input_schema": {
+    "type": "object",
+    "required": ["template_id", "source", "task_id"],
+    "properties": {
+      "template_id": { "type": "string", "minLength": 1 },
+      "source": { "type": "string", "minLength": 1 },
+      "task_id": { "type": "string", "minLength": 1 },
+      "project": { "type": "string", "minLength": 1 },
+      "assigned_to": { "type": "string", "minLength": 1 },
+      "task_type_override": { "type": "string", "minLength": 1 },
+      "summary_override": { "type": "string", "minLength": 1 },
+      "extra_context": { "type": "object" }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["event_id", "timestamp", "project", "source", "type", "content"],
+    "properties": {
+      "event_id": { "type": "string", "format": "uuid" },
+      "timestamp": { "type": "string", "format": "date-time" },
+      "project": { "type": "string", "minLength": 1 },
+      "source": { "type": "string", "minLength": 1 },
+      "type": { "const": "task_start" },
+      "content": { "type": "string", "minLength": 1 },
+      "context": { "type": "object" }
+    },
+    "additionalProperties": false
+  }
+}

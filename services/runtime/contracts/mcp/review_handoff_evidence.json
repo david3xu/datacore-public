@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/review_handoff_evidence.json",
+  "title": "MCP tool: review_handoff_evidence",
+  "name": "review_handoff_evidence",
+  "description": "Task-scoped Runtime read model for richer review handoff evidence coverage, including required evidence coverage, review readiness, blockers, and the latest review verdict.",
+  "input_schema": {
+    "type": "object",
+    "required": ["task_id"],
+    "properties": {
+      "project": { "type": "string", "minLength": 1 },
+      "task_id": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "front_door_action",
+      "phase",
+      "project",
+      "review_handoff_evidence",
+      "status",
+      "summary",
+      "task_id"
+    ],
+    "properties": {
+      "front_door_action": {
+        "type": "string",
+        "const": "review_handoff_evidence"
+      },
+      "phase": { "type": ["string", "null"], "minLength": 1 },
+      "project": { "type": "string", "minLength": 1 },
+      "review_handoff_evidence": {
+        "type": "object",
+        "required": [
+          "blockers",
+          "evidence",
+          "evidence_coverage",
+          "latest_review_verdict",
+          "review_ready",
+          "review_ready_reason"
+        ],
+        "properties": {
+          "blockers": { "type": "array", "items": { "type": "object" } },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "evidence_coverage": {
+            "type": "object",
+            "required": [
+              "missing_required_evidence",
+              "required_evidence",
+              "satisfied_required_evidence"
+            ],
+            "properties": {
+              "missing_required_evidence": { "type": "array", "items": { "type": "string" } },
+              "required_evidence": { "type": "array", "items": { "type": "string" } },
+              "satisfied_required_evidence": { "type": "array", "items": { "type": "string" } }
+            },
+            "additionalProperties": false
+          },
+          "latest_review_verdict": { "type": ["object", "null"] },
+          "review_ready": { "type": "boolean" },
+          "review_ready_reason": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "status": { "type": "string", "minLength": 1 },
+      "summary": { "type": "string" },
+      "task_id": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  }
+}

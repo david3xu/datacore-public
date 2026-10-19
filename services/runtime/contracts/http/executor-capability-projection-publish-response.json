@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/http/executor-capability-projection-publish-response.json",
+  "title": "HTTP response: publish executor capability projection",
+  "description": "Acknowledges a stored projection. projection_version advances on each accepted publish so callers can confirm their write landed, matching the projection_version vocabulary already used by dispatch preflight remediation strings.",
+  "type": "object",
+  "required": ["coordinator_agent_id", "projection_version", "stored_at", "capability_count"],
+  "properties": {
+    "coordinator_agent_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "projection_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "stored_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "capability_count": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}

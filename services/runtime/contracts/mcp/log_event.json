@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/log_event.json",
+  "title": "MCP tool: log_event",
+  "name": "log_event",
+  "description": "Append one event to the shared event log.",
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "project",
+      "source",
+      "type",
+      "content"
+    ],
+    "properties": {
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "note",
+          "conversation",
+          "session_briefing",
+          "decision",
+          "lesson",
+          "question",
+          "answer",
+          "coordination_claimed",
+          "coordination_dispatched",
+          "coordination_failed",
+          "coordination_escalated",
+          "gateway_request_recorded",
+          "gateway_policy_denied",
+          "gateway_usage_recorded",
+          "gateway_redaction_applied",
+          "worker_session",
+          "project_register",
+          "doc_node",
+          "doc_edge",
+          "code_node",
+          "code_edge",
+          "bridge_edge",
+          "ledger_create",
+          "ledger_revise",
+          "ledger_link",
+          "ledger_close",
+          "task_start",
+          "task_update",
+          "task_complete",
+          "task_block",
+          "task_fail"
+        ]
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "response_mode": {
+        "type": "string",
+        "enum": ["full", "minimal"],
+        "description": "Optional response projection. Defaults to full. minimal acknowledges the write without echoing content/context."
+      },
+      "context": {
+        "type": "object"
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "event_id",
+      "timestamp",
+      "project",
+      "source",
+      "type"
+    ],
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "timestamp": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "type": {
+        "type": "string",
+        "minLength": 1
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1
+      },
+      "context": {
+        "type": "object"
+      }
+    },
+    "additionalProperties": false
+  }
+}

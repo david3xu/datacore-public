@@ -1,0 +1,99 @@
+name: gateway-runtime-compatibility
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/gateway-runtime-compatibility.yml"
+      - "services/gateway/**"
+      - "services/runtime/**"
+      - "packages/platform-contracts/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/gateway-runtime-compatibility.yml"
+      - "services/gateway/**"
+      - "services/runtime/**"
+      - "packages/platform-contracts/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      rows: ${{ steps.read.outputs.rows }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read declared Runtime tuples
+        id: read
+        run: |
+          python3 -c 'import json; from pathlib import Path; rows = json.loads(Path("services/gateway/compatibility/runtime-gateway.json").read_text())["rows"]; print(f"rows={json.dumps(rows)}")' >> "$GITHUB_OUTPUT"
+
+  prove:
+    needs: matrix
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        row: ${{ fromJSON(needs.matrix.outputs.rows) }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3"
+
+      - name: Install workspace dependencies
+        run: bun run install:workspace
+
+      - name: Validate Runtime proof basis
+        run: |
+          if [ -n "${{ matrix.row.runtime_image }}" ]; then
+            exit 0
+          fi
+          if [ -n "${{ matrix.row.runtime_ref }}" ]; then
+            repo="${{ matrix.row.runtime_repository }}"
+            if [ -n "$repo" ] && [ "$repo" != "david3xu/datacore-platform" ]; then
+              echo "Unsupported runtime_repository for monorepo CI: $repo" >&2
+              exit 1
+            fi
+            exit 0
+          fi
+          echo "Compatibility row must declare runtime_image or runtime_ref." >&2
+          exit 1
+
+      - name: Log in to GHCR for released Runtime tuples
+        if: ${{ matrix.row.runtime_image != '' }}
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Prove Gateway against declared released Runtime tuple
+        if: ${{ matrix.row.runtime_image != '' }}
+        env:
+          DATACORE_PROOF_PROJECT: gateway-compatibility-ci
+          DATACORE_GATEWAY_AGENT_ID: gateway-compatibility-ci-gateway
+          DATACORE_GATEWAY_CALLER_AGENT_ID: gateway-compatibility-ci-caller
+        run: bash services/gateway/scripts/runtime-compatibility-proof.sh
+
+      - name: Prove Gateway against the imported Runtime source tuple
+        if: ${{ matrix.row.runtime_image == '' && matrix.row.runtime_ref != '' }}
+        env:
+          DATACORE_RUNTIME_SOURCE_DIR: services/runtime
+          DATACORE_PROOF_PROJECT: gateway-compatibility-ci
+          DATACORE_WORK_PROJECT: gateway-compatibility-ci
+          DATACORE_GATEWAY_AGENT_ID: gateway-compatibility-ci-gateway
+          DATACORE_GATEWAY_CALLER_AGENT_ID: gateway-compatibility-ci-caller
+        run: bash services/gateway/scripts/runtime-compatibility-proof.sh

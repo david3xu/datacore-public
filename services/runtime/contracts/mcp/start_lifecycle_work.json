@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/start_lifecycle_work.json",
+  "title": "MCP tool: start_lifecycle_work",
+  "name": "start_lifecycle_work",
+  "description": "Front-door one-shot lifecycle bootstrap. Composes planning-ledger creation and create_task_from_planning_ledger into one call so the front door can convert a user ask into a Runtime ledger plus an implementation task. It does not create a review task. When implementation is ready, use prepare_review_flow; direct send_to_review is not in the front_door tool bundle.",
+  "input_schema": {
+    "type": "object",
+    "required": ["description", "project", "source"],
+    "properties": {
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Free-text description of the outcome the user wants. Used as the planning ledger's goal/content and the implementation item's summary."
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Explicit Runtime project scope. Before calling this tool, choose an existing project or intentionally name a new project; do not omit or guess this field."
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Agent ID making the call (front-door identity)."
+      },
+      "evidence_required": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 },
+        "description": "Evidence keys the implementation task must satisfy before close. Forwarded to required_evidence. If omitted, Runtime applies its standard implementation evidence defaults; pass an explicit empty array for work that produces no code, such as a scratch artifact. Use checkable evidence keys and details."
+      },
+      "assigned_to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Optional worker agent-id to assign the implementation task to. Falls through to Coordinator's standard worker-selection policy when omitted."
+      },
+      "reviewer_hint": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Optional reviewer agent-id hint. Recorded on the implementation task so prepare_review_flow can assign the review task when requested_reviewer is omitted. This does not pre-spawn a review task."
+      },
+      "ledger_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Optional deterministic planning ledger id. If omitted, the service mints a fresh id."
+      },
+      "implementation_task_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Optional deterministic implementation task id. If omitted, the service mints one derived from the ledger id."
+      },
+      "decision_ref": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Optional decision-ref threaded through the implementation task's context."
+      },
+      "task_type": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Optional routing type. Use only a task type supported by the project worker profiles; do not invent one. Omit it when no supported type applies. Use workspace.new_repo for fresh repository creation work."
+      },
+      "workspace_intent": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["existing_repo", "new_repo", "scratch_artifact"]
+          },
+          "target_repo_path": { "type": "string", "minLength": 1 },
+          "target_github_repo": { "type": "string", "minLength": 1 },
+          "forbidden_paths": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        },
+        "additionalProperties": false,
+        "description": "Required when task_type is workspace.new_repo. Names the intended repo/workspace and paths workers must not write inside."
+      },
+      "response_mode": {
+        "type": "string",
+        "enum": ["full", "compact", "minimal"],
+        "description": "Optional response projection. Defaults to full. compact/minimal return compact event acknowledgements and compact task_team_state worker detail."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "front_door_action",
+      "implementation_task_id",
+      "ledger_create_event",
+      "ledger_id",
+      "project"
+    ],
+    "properties": {
+      "front_door_action": {
+        "type": "string",
+        "const": "start_lifecycle_work"
+      },
+      "implementation_task_event": {
+        "type": ["object", "null"]
+      },
+      "implementation_task_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ledger_create_event": {
+        "type": "object"
+      },
+      "ledger_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ledger_link_event": {
+        "type": ["object", "null"]
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "task_team_state": {
+        "type": ["object", "null"]
+      }
+    },
+    "additionalProperties": false
+  }
+}

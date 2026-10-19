@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/project_staffing_dashboard.json",
+  "title": "MCP tool: project_staffing_dashboard",
+  "name": "project_staffing_dashboard",
+  "description": "Project-scoped Runtime staffing dashboard that highlights worker assignment mismatches, review assignment conflicts, and routing/staffing hotspots across the visible queue.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project": { "type": "string", "minLength": 1 },
+      "task_limit": { "type": "integer", "minimum": 1, "maximum": 200 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "front_door_action",
+      "project",
+      "staffing_hotspots",
+      "staffing_mismatch_tasks",
+      "total_active_tasks",
+      "visible_queue"
+    ],
+    "properties": {
+      "front_door_action": {
+        "type": "string",
+        "const": "project_staffing_dashboard"
+      },
+      "project": { "type": "string", "minLength": 1 },
+      "staffing_hotspots": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      },
+      "staffing_mismatch_tasks": {
+        "type": "array",
+        "items": { "type": "object" }
+      },
+      "total_active_tasks": { "type": "integer", "minimum": 0 },
+      "visible_queue": { "type": "object" }
+    },
+    "additionalProperties": false
+  }
+}

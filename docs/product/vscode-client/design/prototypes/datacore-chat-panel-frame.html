@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Datacore Chat — constrained VS Code panel frame</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",-apple-system,system-ui,sans-serif;font-size:13px}
+  body{display:flex;background:#15161a;color:#d7d7d7;min-height:100%}
+
+  /* ---------- preview controls: clearly OUTSIDE / not VS Code ---------- */
+  .controls{width:226px;flex:none;background:#0e0f12;border-right:1px solid #000;padding:14px 14px 24px;overflow-y:auto}
+  .controls h1{font-size:12px;color:#fff;margin:0 0 2px}
+  .controls .note{font-size:10.5px;color:#7b7b7b;line-height:1.45;margin:0 0 14px}
+  .grp{margin-bottom:14px}
+  .grp .lab{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:#7b7b7b;margin-bottom:6px}
+  .btns{display:flex;flex-wrap:wrap;gap:5px}
+  .btns button{background:#1b1c21;color:#cfcfcf;border:1px solid #2b2c32;border-radius:6px;padding:5px 9px;font-size:11px;cursor:pointer;font-family:inherit}
+  .btns button:hover{background:#23242a}
+  .btns button.active{background:#0a84d4;border-color:#0a84d4;color:#fff}
+  .btns button.act-amber.active{background:#7a5cc0;border-color:#7a5cc0}
+  .readout{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11px;color:#8fd0ff;background:#11131a;border:1px solid #20242e;border-radius:6px;padding:7px 9px;margin-top:6px}
+  .proof{font-size:10px;color:#caa15a;border:1px dashed #5a4321;border-radius:6px;padding:8px;margin-top:14px;line-height:1.5}
+
+  /* ---------- canvas holding the device frame ---------- */
+  .canvas{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:34px 24px}
+  .caption{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11px;color:#8a8a8a;margin-bottom:10px}
+  .ruler{position:relative;height:16px;margin-bottom:4px;border-left:1px solid #3a3a3a;border-right:1px solid #3a3a3a}
+  .ruler::after{content:attr(data-w);position:absolute;top:0;left:50%;transform:translateX(-50%);font-family:"SF Mono",Menlo,Consolas,monospace;font-size:10px;color:#6f6f6f;background:#15161a;padding:0 6px}
+  .ruler::before{content:"";position:absolute;top:8px;left:0;right:0;border-top:1px dashed #333}
+
+  /* ---------- THE FRAME = a VS Code side-panel viewport ---------- */
+  .frame{flex:none;height:720px;display:flex;flex-direction:column;border:1px solid #000;border-radius:6px;overflow:hidden;box-shadow:0 12px 40px #00000088;background:var(--vscode-sideBar-background)}
+
+  /* Dark+ tokens */
+  .frame.theme-dark{
+    --vscode-sideBar-background:#252526; --vscode-editor-background:#1e1e1e;
+    --vscode-foreground:#cccccc; --vscode-descriptionForeground:#9d9d9d;
+    --vscode-sideBarTitle-foreground:#bbbbbb; --vscode-panel-border:#2b2b2b;
+    --vscode-input-background:#3c3c3c; --vscode-input-border:#3c3c3c;
+    --vscode-button-background:#0e639c; --vscode-button-foreground:#ffffff; --vscode-button-hoverBackground:#1177bb;
+    --vscode-focusBorder:#007fd4; --vscode-textLink-foreground:#3794ff;
+    --vscode-statusBar-background:#007acc; --vscode-statusBar-foreground:#ffffff;
+    --vscode-statusBarItem-warningBackground:#bf8803; --vscode-statusBarItem-errorBackground:#a1260d;
+    --vscode-charts-blue:#75beff; --vscode-charts-green:#89d185; --vscode-charts-yellow:#cca700; --vscode-charts-purple:#b180d7;
+    --dc-card-bg:#2b2d2e; --dc-card-detail:#27292a; --dc-chip-bg:#2f3133; --dc-btn-2:#333538; --dc-hover:#ffffff14;
+  }
+  /* Light+ tokens */
+  .frame.theme-light{
+    --vscode-sideBar-background:#f3f3f3; --vscode-editor-background:#ffffff;
+    --vscode-foreground:#3b3b3b; --vscode-descriptionForeground:#6a6a6a;
+    --vscode-sideBarTitle-foreground:#6f6f6f; --vscode-panel-border:#e2e2e2;
+    --vscode-input-background:#ffffff; --vscode-input-border:#cecece;
+    --vscode-button-background:#005fb8; --vscode-button-foreground:#ffffff; --vscode-button-hoverBackground:#0258a8;
+    --vscode-focusBorder:#0090f1; --vscode-textLink-foreground:#005fb8;
+    --vscode-statusBar-background:#007acc; --vscode-statusBar-foreground:#ffffff;
+    --vscode-statusBarItem-warningBackground:#bf8803; --vscode-statusBarItem-errorBackground:#c72e0f;
+    --vscode-charts-blue:#1f6fd0; --vscode-charts-green:#388a34; --vscode-charts-yellow:#b5870a; --vscode-charts-purple:#8b5cc7;
+    --dc-card-bg:#ffffff; --dc-card-detail:#f6f6f6; --dc-chip-bg:#ffffff; --dc-btn-2:#ffffff; --dc-hover:#0000000d;
+  }
+  /* view title bar (real view + view/title actions) */
+  .titlebar{height:35px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 14px;border-bottom:1px solid var(--vscode-panel-border);background:var(--vscode-sideBar-background)}
+  .titlebar .t{font-size:11px;letter-spacing:.7px;text-transform:uppercase;font-weight:600;color:var(--vscode-sideBarTitle-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .titlebar .acts{display:flex;gap:0;flex:none}
+  .titlebar .acts button{width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--vscode-descriptionForeground);border-radius:5px;cursor:pointer;font-family:"SF Mono",Menlo,monospace;font-size:14px}
+  .titlebar .acts button:hover{background:var(--dc-hover);color:var(--vscode-foreground)}
+
+  /* zoomable content region = the webview viewport */
+  .content{flex:1;min-height:0;display:flex;flex-direction:column}
+
+  .transcript{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+  .transcript::-webkit-scrollbar{width:10px}.transcript::-webkit-scrollbar-thumb{background:#80808055;border-radius:5px}
+  .msg{border-left:2px solid var(--vscode-panel-border);padding:1px 0 1px 10px;min-width:0}
+  .msg .who{font-size:10px;letter-spacing:.4px;text-transform:uppercase;color:var(--vscode-descriptionForeground);margin-bottom:3px}
+  .msg .body{line-height:1.5;color:var(--vscode-foreground);overflow-wrap:break-word;word-break:break-word}
+  .msg.user{border-left-color:var(--vscode-focusBorder)} .msg.user .body{font-weight:500}
+  .msg.ctx{border-left-color:var(--vscode-charts-purple)} .msg.rt{border-left-color:var(--vscode-charts-blue)} .msg.req{border-left-color:var(--vscode-charts-green)}
+  .msg .mono{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.5px;color:var(--vscode-descriptionForeground);overflow-wrap:anywhere}
+
+  /* inline work card (summoned by state, above composer) */
+  .workzone{padding:0 12px;flex:none}
+  .card{margin:2px 0 10px;background:var(--dc-card-bg);border:1px solid var(--vscode-panel-border);border-left:3px solid var(--vscode-charts-blue);border-radius:7px;overflow:hidden;display:none}
+  .card.show{display:block}
+  .c-row{display:flex;align-items:flex-start;gap:8px;padding:9px 11px}
+  .c-dot{width:9px;height:9px;border-radius:50%;background:var(--vscode-charts-blue);flex:none;margin-top:4px}
+  .c-spin{display:inline-block;animation:spin 1.4s linear infinite;color:var(--vscode-charts-blue);font-size:13px;margin-top:1px;flex:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .c-main{flex:1;min-width:0}
+  .c-title{font-weight:600;color:var(--vscode-foreground);font-size:12.5px;overflow-wrap:break-word}
+  .c-sub{color:var(--vscode-descriptionForeground);font-size:11px;margin-top:2px;line-height:1.45;overflow-wrap:break-word}
+  .c-sub .mono{font-family:"SF Mono",Menlo,Consolas,monospace}
+  .c-caret{color:var(--vscode-descriptionForeground);cursor:pointer;font-size:11px;user-select:none;padding:2px 4px;border-radius:4px;flex:none;white-space:nowrap}
+  .c-caret:hover{background:var(--dc-hover)}
+  .c-actions{display:flex;gap:6px;padding:0 11px 11px;flex-wrap:wrap}
+  .c-actions.hide{display:none}
+  .abtn{font-size:11.5px;padding:5px 10px;border-radius:5px;border:1px solid var(--vscode-panel-border);background:var(--dc-btn-2);color:var(--vscode-foreground);cursor:pointer;font-family:inherit}
+  .abtn:hover{filter:brightness(1.08)}
+  .abtn.primary{background:var(--vscode-button-background);border-color:var(--vscode-button-background);color:var(--vscode-button-foreground)}
+  .abtn.primary:hover{background:var(--vscode-button-hoverBackground)}
+  .abtn.ghost{background:transparent}
+  .gate{font-size:9px;color:var(--vscode-charts-yellow);margin-left:3px;border:1px dashed var(--vscode-charts-yellow);border-radius:4px;padding:0 4px;white-space:nowrap}
+  .c-detail{border-top:1px solid var(--vscode-panel-border);padding:9px 11px;display:none;background:var(--dc-card-detail)}
+  .c-detail.show{display:block}
+  .c-detail .drow{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:11px}
+  .c-detail .k{color:var(--vscode-descriptionForeground);flex:none}
+  .c-detail .v{color:var(--vscode-foreground);text-align:right;overflow-wrap:anywhere}
+  .c-detail .v.mono{font-family:"SF Mono",Menlo,Consolas,monospace}
+  .ondemand{font-size:9.5px;color:var(--vscode-descriptionForeground);opacity:.8;margin-top:7px;font-style:italic}
+  .card.s-blocked{border-left-color:var(--vscode-charts-yellow)} .s-blocked .c-dot{background:var(--vscode-charts-yellow)}
+  .card.s-approval{border-left-color:var(--vscode-charts-purple)} .s-approval .c-dot{background:var(--vscode-charts-purple)}
+  .card.s-done{border-left-color:var(--vscode-charts-green)} .s-done .c-dot{background:var(--vscode-charts-green)}
+  .card.s-created{border-left-color:var(--vscode-descriptionForeground)} .s-created .c-dot{background:var(--vscode-descriptionForeground)}
+
+  /* composer */
+  .composer{border-top:1px solid var(--vscode-panel-border);padding:9px 12px 11px;background:var(--vscode-sideBar-background);flex:none}
+  .chips{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap}
+  .chip{font-size:10.5px;color:var(--vscode-foreground);background:var(--dc-chip-bg);border:1px solid var(--vscode-panel-border);border-radius:999px;padding:3px 8px;overflow-wrap:anywhere}
+  .inputwrap{background:var(--vscode-input-background);border:1px solid var(--vscode-input-border);border-radius:6px;padding:7px 9px}
+  .inputwrap:focus-within{border-color:var(--vscode-focusBorder)}
+  .inputwrap textarea{width:100%;background:transparent;border:0;color:var(--vscode-foreground);resize:none;outline:none;font-family:inherit;font-size:12.5px;line-height:1.4;min-height:28px}
+  .inputrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+  .inputrow .hint{color:var(--vscode-descriptionForeground);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .send{background:var(--vscode-button-background);color:var(--vscode-button-foreground);border:0;border-radius:5px;padding:5px 12px;font-size:12px;cursor:pointer;flex:none}
+  .send:hover{background:var(--vscode-button-hoverBackground)}
+
+  /* StatusBar item (thin strip; truncates like the real IDE bar) */
+  .statusbar{height:22px;flex:none;background:var(--vscode-statusBar-background);color:var(--vscode-statusBar-foreground);display:flex;align-items:center;font-size:11px;overflow:hidden}
+  .sb-item{display:flex;align-items:center;gap:5px;padding:0 8px;height:22px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .sb-item.warn{background:var(--vscode-statusBarItem-warningBackground)}
+  .sb-item.err{background:var(--vscode-statusBarItem-errorBackground)}
+  .sb-item .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cspin{display:inline-block;animation:spin 1.4s linear infinite;flex:none}
+</style>
+</head>
+<body>
+<!-- preview controls (NOT VS Code; live outside the panel) -->
+<div class="controls">
+  <h1>Panel-fit preview</h1>
+  <p class="note">Renders only the real webview surface inside a VS Code side-panel viewport. Controls live outside the frame — they are not part of the extension UI.</p>
+
+  <div class="grp"><div class="lab">Sidebar width</div>
+    <div class="btns" id="widths"><button data-w="320" class="active">320</button><button data-w="420">420</button><button data-w="600">600</button></div></div>
+  <div class="grp"><div class="lab">Theme</div>
+    <div class="btns" id="themes"><button data-t="dark" class="active">Dark</button><button data-t="light">Light</button></div></div>
+  <div class="grp"><div class="lab">Zoom</div>
+    <div class="btns" id="zooms"><button data-z="1" class="active">100%</button><button data-z="1.25">125%</button></div></div>
+  <div class="grp"><div class="lab">Work state</div>
+    <div class="btns" id="states">
+      <button data-s="idle">Idle</button><button data-s="created">Created</button>
+      <button data-s="running" class="active">Running</button><button data-s="blocked">Blocked</button>
+      <button data-s="approval">Approval</button><button data-s="done">Done</button>
+    </div></div>
+  <div class="grp"><div class="lab">Card</div>
+    <div class="btns" id="expand"><button class="act-amber" id="expandBtn">Expand details</button></div></div>
+
+  <div class="readout" id="readout">320 × 720 · dark · 100%</div>
+  <div class="proof">A frame approximates panel constraints. The only true Extension-Development-Host proof is an F5 run of the real extension.</div>
+</div>
+
+<!-- canvas + device frame -->
+<div class="canvas">
+  <div class="ruler" id="ruler" data-w="320 px" style="width:320px"></div>
+  <div class="caption">Datacore Chat · VS Code side panel</div>
+
+  <div class="frame theme-dark" id="frame" style="width:320px">
+    <!-- view title + view/title actions (real) -->
+    <div class="titlebar">
+      <span class="t">Datacore Chat</span>
+      <span class="acts">
+        <button title="New chat — view/title action $(add)">＋</button>
+        <button title="History — view/title action $(history)">⟲</button>
+        <button title="Settings — view/title action $(gear)">⚙</button>
+      </span>
+    </div>
+
+    <!-- zoomable webview content -->
+    <div class="content" id="content">
+      <div class="transcript" id="transcript">
+        <div class="msg user"><div class="who">You</div><div class="body">Add input validation to the checkout form and run the tests.</div></div>
+        <div class="msg ctx"><div class="who">Datacore · context</div><div class="body">Included workspace <span class="mono">datacore-platform</span>, file <span class="mono">checkout.ts</span>, selection lines 40–58.</div></div>
+        <div class="msg rt"><div class="who">Datacore · runtime</div><div class="body">Runtime ready. This version has no chat-response contract, so I recorded your request as Runtime work instead of inventing an answer.</div></div>
+        <div class="msg req"><div class="who">Datacore · request</div><div class="body">Recorded as task <span class="mono">DC-128</span> (event <span class="mono">019efc83-c666-751e</span>). Live state is shown below.</div></div>
+        <div class="msg rt" id="idleNote"><div class="who">Datacore · runtime</div><div class="body">No active task right now. Anything Datacore creates will appear as a card here.</div></div>
+      </div>
+
+      <div class="workzone">
+        <div class="card" id="card">
+          <div class="c-row">
+            <span id="cMark"><span class="c-dot"></span></span>
+            <div class="c-main">
+              <div class="c-title" id="cTitle">Task DC-128</div>
+              <div class="c-sub" id="cSub">—</div>
+            </div>
+            <span class="c-caret" id="cCaret">Details ▸</span>
+          </div>
+          <div class="c-actions" id="cActions"></div>
+          <div class="c-detail" id="cDetail">
+            <div class="drow"><span class="k">Lifecycle</span><span class="v">in&nbsp;progress · implementation</span></div>
+            <div class="drow"><span class="k">Assignee</span><span class="v mono">codex-worker-02</span></div>
+            <div class="drow"><span class="k">Lease</span><span class="v mono">expires&nbsp;4m</span></div>
+            <div class="drow"><span class="k">Changed</span><span class="v mono">checkout.ts, cart.ts, schema.ts</span></div>
+            <div class="ondemand">Lifecycle, worker, and evidence load on demand — never shown by default.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div class="chips"><span class="chip">checkout.ts</span><span class="chip">selection 40–58</span><span class="chip">memory: available</span></div>
+        <div class="inputwrap"><textarea placeholder="Ask Datacore…">  </textarea>
+          <div class="inputrow"><span class="hint">Enter to send</span><button class="send">Ask Datacore</button></div></div>
+      </div>
+    </div>
+
+    <!-- StatusBar item (thin; truncates like the real IDE bar) -->
+    <div class="statusbar"><div class="sb-item" id="sbItem" title="StatusBarItem — IDE-wide in reality"><span class="txt" id="sbText">◆ Datacore: connected</span></div></div>
+  </div>
+</div>
+<script>
+  const $ = id => document.getElementById(id);
+  const frame=$('frame'), content=$('content'), ruler=$('ruler'), readout=$('readout');
+  const E={card:$('card'),mark:$('cMark'),title:$('cTitle'),sub:$('cSub'),actions:$('cActions'),
+           detail:$('cDetail'),caret:$('cCaret'),expandBtn:$('expandBtn'),idleNote:$('idleNote'),
+           sbItem:$('sbItem'),sbText:$('sbText')};
+  const GATE='<span class="gate" title="Governed action — gated on the Phase 5 permission contract">Phase&nbsp;5</span>';
+  const DOT='<span class="c-dot"></span>', SPIN='<span class="c-spin">⟳</span>';
+  let st={w:320,theme:'dark',zoom:1,scenario:'running',expanded:false};
+
+  const SC={
+    idle:    {card:false, sb:'◆ Datacore: connected', sbCls:'', idleNote:true},
+    created: {card:true,cls:'s-created',run:false,title:'Task DC-128',sub:'Queued · waiting for a worker',
+              actions:'<button class="abtn ghost">Cancel request</button>', sb:'◴ Datacore: DC-128 · queued', sbCls:''},
+    running: {card:true,cls:'',run:true,title:'Task DC-128 · running',sub:'Worker editing checkout.ts and 2 more files.',
+              actions:'<button class="abtn">Open changed files</button><button class="abtn ghost">Pause '+GATE+'</button>',
+              sbSpin:true, sbWord:'Datacore: DC-128 · editing 3 files', sbCls:''},
+    blocked: {card:true,cls:'s-blocked',run:false,title:'Task DC-128 · blocked',sub:'Waiting on review evidence before it can proceed.',
+              actions:'<button class="abtn">Why is it blocked?</button><button class="abtn ghost">Retry '+GATE+'</button>',
+              sb:'⚠ Datacore: DC-128 · blocked', sbCls:'warn'},
+    approval:{card:true,cls:'s-approval',run:false,title:'Task DC-128 · needs your approval',sub:'3 files changed, 2 tests passed. Nothing applied yet.',
+              actions:'<button class="abtn primary">Review changes</button><button class="abtn">Approve '+GATE+'</button><button class="abtn ghost">Reject '+GATE+'</button>',
+              sb:'⚠ Datacore: DC-128 · needs approval', sbCls:'warn'},
+    done:    {card:true,cls:'s-done',run:false,title:'Task DC-128 · done',sub:'3 files changed, 2 tests passed, applied.',
+              actions:'<button class="abtn">View diff</button><button class="abtn ghost">Open task</button>',
+              sb:'✓ Datacore: DC-128 · done', sbCls:''},
+  };
+
+  function setActive(group,attr,val){ document.querySelectorAll('#'+group+' button').forEach(b=>b.classList.toggle('active', b.dataset[attr]==String(val))); }
+
+  function render(){
+    frame.style.width=st.w+'px';
+    ruler.style.width=st.w+'px'; ruler.dataset.w=st.w+' px';
+    frame.className='frame theme-'+st.theme;
+    content.style.zoom=st.zoom;
+    readout.textContent=st.w+' × 720 · '+st.theme+' · '+Math.round(st.zoom*100)+'%';
+
+    const s=SC[st.scenario];
+    E.card.className='card'+(s.card?' show '+(s.cls||''):'');
+    if(s.card){
+      E.mark.innerHTML=s.run?SPIN:DOT;
+      E.title.textContent=s.title; E.sub.textContent=s.sub||'';
+      E.actions.innerHTML=s.actions||''; E.actions.className='c-actions'+(s.actions?'':' hide');
+    }
+    E.detail.className='c-detail'+(st.expanded&&s.card?' show':'');
+    E.caret.textContent=st.expanded?'Hide ▾':'Details ▸';
+    E.expandBtn.classList.toggle('active',st.expanded);
+    E.sbText.innerHTML=s.sbSpin?'<span class="cspin">⟳</span> '+s.sbWord:s.sb;
+    E.sbItem.className='sb-item'+(s.sbCls?' '+s.sbCls:'');
+    E.idleNote.style.display=s.idleNote?'':'none';
+  }
+
+  $('widths').onclick=e=>{ if(e.target.dataset.w){ st.w=+e.target.dataset.w; setActive('widths','w',st.w); render(); } };
+  $('themes').onclick=e=>{ if(e.target.dataset.t){ st.theme=e.target.dataset.t; setActive('themes','t',st.theme); render(); } };
+  $('zooms').onclick=e=>{ if(e.target.dataset.z){ st.zoom=+e.target.dataset.z; setActive('zooms','z',st.zoom); render(); } };
+  $('states').onclick=e=>{ if(e.target.dataset.s){ st.scenario=e.target.dataset.s; setActive('states','s',st.scenario); render(); } };
+  E.expandBtn.onclick=()=>{ st.expanded=!st.expanded; render(); };
+  E.caret.onclick=()=>{ st.expanded=!st.expanded; render(); };
+  E.sbItem.onclick=()=>{ if(st.scenario!=='idle'){ st.expanded=true; render(); E.card.scrollIntoView({behavior:'smooth',block:'nearest'}); } };
+
+  render();
+</script>
+</body>
+</html>

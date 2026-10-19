@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/http/task-claim-response.json",
+  "title": "HTTP response: task lease",
+  "type": "object",
+  "required": ["claimed_at", "claimant_agent_id", "expires_at", "lease_id", "project", "task_id", "work_kind"],
+  "properties": {
+    "claimed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "claimant_agent_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "lease_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "released_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_type": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "work_kind": {
+      "const": "task"
+    }
+  },
+  "additionalProperties": false
+}

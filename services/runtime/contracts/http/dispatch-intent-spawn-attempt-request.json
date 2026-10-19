@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/http/dispatch-intent-spawn-attempt-request.json",
+  "title": "HTTP request: record a dispatch intent spawn attempt",
+  "description": "Recorded by the claim holder after attempting to spawn a worker (ADR 0027). Idempotent: the first attempt timestamp is preserved, because a future re-claim path must be able to see that a spawn was already attempted and refuse rather than assume the first one failed. An unclaimed intent is rejected rather than claimed implicitly.",
+  "type": "object",
+  "required": ["intent_id"],
+  "properties": {
+    "intent_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false
+}

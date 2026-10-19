@@ -1,0 +1,64 @@
+{
+  "name": "datacore-runtime",
+  "version": "0.1.77",
+  "private": true,
+  "description": "Datacore \u2014 shared memory, coordination, and auditability for agents. Customer-run, MCP-first, privacy-first.",
+  "license": "MIT",
+  "datacore": {
+    "serviceName": "datacore",
+    "imageRepository": "datacore"
+  },
+  "type": "module",
+  "main": "src/index.ts",
+  "engines": {
+    "bun": ">=1.1.0"
+  },
+  "dependencies": {
+    "@datacore/lifecycle-vocabulary": "workspace:*",
+    "@datacore/platform-contracts": "workspace:*",
+    "@datacore/runtime-contracts": "workspace:*",
+    "@datacore/workspace-tooling": "workspace:*",
+    "ajv": "^8.17.1",
+    "pg": "^8.16.0",
+    "uuid": "^11.1.0"
+  },
+  "scripts": {
+    "init": "./scripts/first-boot.sh",
+    "dev": "bun run --hot src/index.ts",
+    "start": "bun run src/index.ts",
+    "build": "bun build src/index.ts --compile --target=bun --outfile dist/datacore",
+    "test": "bun test tests/platform tests/integration/bridge-parity.test.ts tests/integration/bridge-soak-report.test.ts tests/integration/cutover-readiness.test.ts tests/invariants/static",
+    "test:db": "bun test tests/e2e tests/integration/operator-cli.integration.test.ts tests/integration/legacy-bridge.integration.test.ts tests/integration/legacy-import.integration.test.ts tests/invariants/runtime",
+    "test:e2e:slice1": "bun test tests/e2e/events.slice1.e2e.test.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "bun run typecheck && bun run audit drift && bun run test",
+    "check:db": "bun run check && bun run test:db",
+    "clean": "rm -rf dist .tsbuildinfo",
+    "audit": "bun run scripts/audit.ts",
+    "generate:contracts": "bun run scripts/generate-contracts.ts",
+    "import:legacy": "bun run scripts/import-legacy-snapshot.ts",
+    "bridge:legacy": "bun run scripts/legacy-bridge.ts",
+    "bridge:parity": "bun run scripts/bridge-parity-check.ts",
+    "bridge:soak-report": "bun run scripts/bridge-soak-report.ts",
+    "cutover:readiness": "bun run scripts/cutover-readiness.ts",
+    "cutover:audit-set": "bun run scripts/cutover-audit-set.ts",
+    "cutover:repoint-clients": "bun run scripts/repoint-runtime-mcp-clients.ts",
+    "claude-code-bootstrap": "bun run scripts/bootstrap-claude-code.ts",
+    "claude-code-bootstrap-proof": "bun run scripts/claude-code-bootstrap-proof.ts",
+    "build:customer-bundle": "bun run scripts/build-customer-bundle.ts",
+    "release-bar": "bun run scripts/release-bar.ts",
+    "upgrade-proof": "bun run scripts/upgrade-proof.ts",
+    "rotate-proof": "bun run scripts/rotate-proof.ts",
+    "backup-restore-proof": "bun run scripts/backup-restore-proof.ts",
+    "observability-proof": "bun run scripts/observability-proof.ts",
+    "operator-cli-proof": "bun run scripts/operator-cli-proof.ts",
+    "relevance-projection": "bun run scripts/relevance-projection.ts"
+  },
+  "devDependencies": {
+    "@datacore/platform-test-support": "workspace:*",
+    "@types/pg": "^8.15.1",
+    "typescript": "^5.4.0",
+    "bun-types": "^1.1.0",
+    "yaml": "^2.5.1"
+  }
+}

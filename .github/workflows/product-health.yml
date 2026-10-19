@@ -1,0 +1,82 @@
+name: product-health
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/product-health.yml"
+      - ".dockerignore"
+      - ".env.example"
+      - "docker-compose.yml"
+      - "deploy/**"
+      - "docs/**"
+      - "infra/**"
+      - "scripts/**"
+      - "services/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/product-health.yml"
+      - ".dockerignore"
+      - ".env.example"
+      - "docker-compose.yml"
+      - "deploy/**"
+      - "docs/**"
+      - "infra/**"
+      - "scripts/**"
+      - "services/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3"
+
+      - name: Install workspace dependencies
+        run: bun run install:workspace
+
+      - name: Run product-health quick lane
+        run: bash scripts/product-health.sh --quick --ci
+
+      - name: Upload product-health evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: product-health-quick
+          path: .tmp/product-health/
+
+  artifact:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3"
+
+      - name: Install workspace dependencies
+        run: bun run install:workspace
+
+      - name: Run product-health artifact lane
+        run: bash scripts/product-health.sh --artifact --ci
+
+      - name: Upload product-health evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: product-health-artifact
+          path: .tmp/product-health/

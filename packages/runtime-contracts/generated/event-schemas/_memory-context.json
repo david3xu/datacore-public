@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/event-schemas/_memory-context.json",
+  "title": "Memory Event Context",
+  "type": "object",
+  "properties": {
+    "memory_kind": {
+      "type": "string",
+      "enum": [
+        "observation",
+        "conversation_summary",
+        "session_briefing",
+        "lesson",
+        "decision",
+        "manual_note"
+      ]
+    },
+    "origin_client": {
+      "type": "string",
+      "minLength": 1
+    },
+    "origin_session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "worker_session_event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "phase": {
+      "type": "string",
+      "enum": [
+        "research",
+        "design",
+        "decision",
+        "implementation",
+        "review",
+        "rework",
+        "close"
+      ]
+    },
+    "artifact_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "summary_of_event_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+    },
+    "compression_source": {
+      "type": "string",
+      "enum": ["manual", "worker", "adapter", "import"]
+    },
+    "redaction_state": {
+      "type": "string",
+      "enum": ["raw", "redacted", "no_sensitive_content", "unknown"]
+    },
+    "thread_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "directed_to": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tag": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tags": {
+      "type": "array",
+      "items": {}
+    },
+    "detail": {
+      "type": "string",
+      "minLength": 1
+    },
+    "auth_mode": {
+      "type": "string",
+      "enum": ["agent_token", "legacy_shared_key"]
+    },
+    "authenticated_agent_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "forwarded_agent_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decision_status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "provisional",
+        "effective",
+        "superseded"
+      ],
+      "description": "Lifecycle status for decision events (ADR 0023). Omitted legacy decisions are treated as effective in projections."
+    },
+    "supersedes_event_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "When set on a decision event, marks the referenced prior decision as superseded in read projections (ADR 0023)."
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1
+    },
+    "legacy_tool": {
+      "type": "string",
+      "minLength": 1
+    },
+    "legacy_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Caller-owned structured metadata for workflow-specific context. Runtime stores it but does not interpret it.",
+      "additionalProperties": true
+    },
+    "import_meta": {
+      "type": "object",
+      "properties": {
+        "original_event_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "original_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "original_timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "original_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshot_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "synthetic": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "original_event_id",
+        "original_source",
+        "original_timestamp",
+        "original_type",
+        "project_source",
+        "snapshot_kind"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/http/task-action-response.json",
+  "title": "Task Action Response",
+  "type": "object",
+  "required": ["accepted_action", "current_status", "event", "task_id"],
+  "properties": {
+    "accepted_action": {
+      "type": "string",
+      "enum": ["continue", "delegate", "review", "rework"]
+    },
+    "current_assigned_to": {
+      "type": ["string", "null"]
+    },
+    "current_status": {
+      "type": "string",
+      "enum": ["created", "assigned", "in_progress", "completed", "blocked", "failed", "rework"]
+    },
+    "event": {
+      "$ref": "../event-schemas/_envelope.json"
+    },
+    "requested_assigned_to": {
+      "type": ["string", "null"]
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false
+}

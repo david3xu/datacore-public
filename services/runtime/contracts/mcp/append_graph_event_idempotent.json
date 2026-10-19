@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/append_graph_event_idempotent.json",
+  "title": "MCP tool: append_graph_event_idempotent",
+  "name": "append_graph_event_idempotent",
+  "description": "Append one non-envelope graph event idempotently through the supported Runtime graph write surface.",
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "project",
+      "source",
+      "type",
+      "content",
+      "context"
+    ],
+    "properties": {
+      "project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "doc_node",
+          "doc_edge",
+          "code_node",
+          "code_edge",
+          "bridge_edge"
+        ]
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1
+      },
+      "context": {
+        "type": "object"
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "front_door_action",
+      "event",
+      "graph_identity_key",
+      "inserted"
+    ],
+    "properties": {
+      "front_door_action": {
+        "type": "string",
+        "const": "append_graph_event_idempotent"
+      },
+      "graph_identity_key": {
+        "type": "string",
+        "minLength": 1
+      },
+      "inserted": {
+        "type": "boolean"
+      },
+      "event": {
+        "type": "object",
+        "required": [
+          "event_id",
+          "timestamp",
+          "project",
+          "source",
+          "type",
+          "content"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "project": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "doc_node",
+              "doc_edge",
+              "code_node",
+              "code_edge",
+              "bridge_edge"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1
+          },
+          "context": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  }
+}

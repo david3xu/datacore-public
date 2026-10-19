@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/release_task_claim.json",
+  "title": "MCP tool: release_task_claim",
+  "name": "release_task_claim",
+  "description": "Release an active task lease held by the authenticated claimant before it expires.",
+  "input_schema": {
+    "type": "object",
+    "required": ["task_id", "lease_id"],
+    "properties": {
+      "task_id": { "type": "string", "minLength": 1 },
+      "lease_id": { "type": "string", "format": "uuid" },
+      "project": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["claimed_at", "claimant_agent_id", "expires_at", "lease_id", "project", "released_at", "task_id", "work_kind"],
+    "properties": {
+      "claimed_at": { "type": "string", "format": "date-time" },
+      "claimant_agent_id": { "type": "string", "minLength": 1 },
+      "expires_at": { "type": "string", "format": "date-time" },
+      "lease_id": { "type": "string", "format": "uuid" },
+      "project": { "type": "string", "minLength": 1 },
+      "released_at": { "type": "string", "format": "date-time" },
+      "task_id": { "type": "string", "minLength": 1 },
+      "task_type": { "type": ["string", "null"], "minLength": 1 },
+      "work_kind": { "const": "task" }
+    },
+    "additionalProperties": false
+  }
+}

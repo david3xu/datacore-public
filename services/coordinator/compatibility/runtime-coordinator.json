@@ -1,0 +1,17 @@
+{
+  "rows": [
+    {
+      "runtime": "0.1.14",
+      "coordinator": "0.0.0",
+      "gateway": "n/a",
+      "identity_contract": "ADR 0008",
+      "audit_contract": "ADR 0009",
+      "topology_contract": "Runtime + Coordinator",
+      "status": "supported",
+      "notes": "Validated by the root .github/workflows/coordinator-runtime-compatibility.yml workflow building from the monorepo services/runtime source on every push and pull request. DCP-MIG16: split-repo runtime_image retired; runtime_ref drives local and CI proofs from the monorepo.",
+      "runtime_ref": "main",
+      "runtime_tag": "v0.1.14",
+      "runtime_repository": "david3xu/datacore-platform"
+    }
+  ]
+}

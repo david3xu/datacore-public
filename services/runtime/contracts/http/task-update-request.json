@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/http/task-update-request.json",
+  "title": "Task Update Request",
+  "type": "object",
+  "required": ["source", "status", "content"],
+  "properties": {
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "created",
+        "assigned",
+        "in_progress",
+        "completed",
+        "blocked",
+        "failed",
+        "rework"
+      ]
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assigned_to": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "phase": {
+      "type": "string",
+      "enum": [
+        "research",
+        "design",
+        "decision",
+        "implementation",
+        "review",
+        "rework",
+        "close"
+      ]
+    },
+    "context": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

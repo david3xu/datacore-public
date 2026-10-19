@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": [
+      "bun-types"
+    ],
+    "allowJs": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  },
+  "files": [
+    "cli-args.ts",
+    "env-file.ts",
+    "error-message.ts",
+    "http-readiness.ts",
+    "index.ts",
+    "json.ts",
+    "loopback.ts",
+    "mcp-stdio-http-proxy.ts",
+    "paths.ts",
+    "project-workspaces.ts",
+    "resolve-binary.ts",
+    "secret-redaction.ts",
+    "structured-log.ts",
+    "time.ts"
+  ]
+}

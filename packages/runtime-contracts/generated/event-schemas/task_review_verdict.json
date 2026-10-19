@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/event-schemas/task_review_verdict.json",
+  "title": "Task Review Verdict Event Input",
+  "type": "object",
+  "required": [
+    "source",
+    "project",
+    "type",
+    "content",
+    "context"
+  ],
+  "properties": {
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "const": "task_review_verdict"
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1
+    },
+    "context": {
+      "allOf": [
+        {
+          "$ref": "./_task-context.json"
+        },
+        {
+          "type": "object",
+          "required": [
+            "review_for",
+            "review_verdict",
+            "status",
+            "summary",
+            "task_id"
+          ]
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

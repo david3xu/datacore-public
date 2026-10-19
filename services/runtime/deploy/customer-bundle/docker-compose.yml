@@ -1,0 +1,48 @@
+version: "2.4"
+
+services:
+  datacore:
+    image: "${DATACORE_IMAGE}"
+    container_name: datacore
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${DATACORE_HTTP_PORT}:${DATACORE_HTTP_PORT}"
+    env_file:
+      - .env
+    volumes:
+      - datacore-data:/var/lib/datacore
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS http://localhost:$${DATACORE_HTTP_PORT}/health || exit 1",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: datacore-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: datacore
+      POSTGRES_USER: datacore
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U datacore -d datacore"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  datacore-data:
+    driver: local
+  postgres-data:
+    driver: local

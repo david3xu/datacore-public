@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/shape_task_for_execution.json",
+  "title": "MCP tool: shape_task_for_execution",
+  "name": "shape_task_for_execution",
+  "description": "Front-door helper that assesses whether a task is shape-ready for execution and explains missing readiness/context requirements.",
+  "input_schema": {
+    "type": "object",
+    "required": ["task_id"],
+    "properties": {
+      "project": { "type": "string", "minLength": 1 },
+      "task_id": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "front_door_action",
+      "missing_readiness_requirements",
+      "phase",
+      "project",
+      "recommended_next_action",
+      "shape_ready",
+      "suggested_context_additions",
+      "suggested_required_evidence",
+      "summary",
+      "task_id",
+      "workspace_intent",
+      "workflow_failure_summary"
+    ],
+    "properties": {
+      "front_door_action": {
+        "type": "string",
+        "const": "shape_task_for_execution"
+      },
+      "missing_readiness_requirements": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      },
+      "phase": { "type": ["string", "null"] },
+      "project": { "type": "string", "minLength": 1 },
+      "recommended_next_action": {
+        "type": ["object", "null"],
+        "required": ["action", "reason"],
+        "properties": {
+          "action": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      },
+      "review_handoff": {
+        "type": ["object", "null"]
+      },
+      "shape_ready": { "type": "boolean" },
+      "suggested_context_additions": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      },
+      "suggested_required_evidence": {
+        "type": "array",
+        "description": "Recommended required_evidence keys for front doors to add before dispatching implementation work. These keys are suggestions until a task declares them; once declared, Runtime evidence gates enforce them.",
+        "items": { "type": "string", "minLength": 1 }
+      },
+      "summary": { "type": "string", "minLength": 1 },
+      "task_id": { "type": "string", "minLength": 1 },
+      "workspace_intent": {
+        "type": ["object", "null"],
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["existing_repo", "new_repo", "scratch_artifact"]
+          },
+          "target_repo_path": { "type": "string", "minLength": 1 },
+          "target_github_repo": { "type": "string", "minLength": 1 },
+          "forbidden_paths": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "workspace_path": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      },
+      "workflow_failure_summary": {
+        "type": ["object", "null"],
+        "required": ["category", "code", "detail", "next_step", "owner", "summary"],
+        "properties": {
+          "category": { "type": "string", "minLength": 1 },
+          "code": { "type": "string", "minLength": 1 },
+          "detail": { "type": "string", "minLength": 1 },
+          "next_step": { "type": "string", "minLength": 1 },
+          "owner": { "type": "string", "minLength": 1 },
+          "source_event_type": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  }
+}

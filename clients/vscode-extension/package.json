@@ -1,0 +1,99 @@
+{
+  "name": "datacore-vscode-client",
+  "displayName": "Datacore for VS Code",
+  "description": "Chat-first Datacore client for VS Code.",
+  "version": "0.0.1",
+  "private": true,
+  "publisher": "datacore",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onView:datacore.chatView",
+    "onCommand:datacore.openChat",
+    "onCommand:datacore.askDatacore"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "datacore",
+          "title": "Datacore",
+          "icon": "media/datacore.svg"
+        }
+      ]
+    },
+    "views": {
+      "datacore": [
+        {
+          "id": "datacore.chatView",
+          "name": "Chat",
+          "type": "webview"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "datacore.openChat",
+        "title": "Open Chat",
+        "category": "Datacore"
+      },
+      {
+        "command": "datacore.askDatacore",
+        "title": "Ask Datacore",
+        "category": "Datacore"
+      }
+    ],
+    "configuration": {
+      "title": "Datacore",
+      "properties": {
+        "datacore.runtimeUrl": {
+          "type": "string",
+          "default": "http://localhost:43123",
+          "markdownDescription": "Base URL of the Datacore Runtime. Empty means not configured."
+        },
+        "datacore.runtimeToken": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Bearer token for Runtime requests. The token value is never rendered in chat."
+        },
+        "datacore.project": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Datacore project for future chat-created work."
+        },
+        "datacore.selectionAttachmentMaxLines": {
+          "type": "integer",
+          "default": 80,
+          "minimum": 1,
+          "markdownDescription": "Maximum number of selected lines that may be attached to a chat request. Must be a positive integer; an invalid value disables attachment."
+        },
+        "datacore.selectionAttachmentMaxBytes": {
+          "type": "integer",
+          "default": 8192,
+          "minimum": 1,
+          "markdownDescription": "Maximum UTF-8 byte size of selected text that may be attached to a chat request. Must be a positive integer; an invalid value disables attachment."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "bun build ./src/extension.ts --target=node --format=cjs --external=vscode --outdir out --sourcemap=linked",
+    "watch": "bun build ./src/extension.ts --target=node --format=cjs --external=vscode --outdir out --sourcemap=linked --watch",
+    "typecheck": "tsc --noEmit",
+    "check": "bun run typecheck"
+  },
+  "dependencies": {
+    "@datacore/runtime-contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}

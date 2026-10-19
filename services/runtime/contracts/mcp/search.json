@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/search.json",
+  "title": "MCP tool: search",
+  "name": "search",
+  "description": "Search stored events with project-scoped full-text search, including an optional memory-focused retrieval mode.",
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "retrieval": {
+        "type": "string",
+        "enum": [
+          "events",
+          "memory"
+        ]
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "type": {
+        "type": "string",
+        "minLength": 1
+      },
+      "memory_kind": {
+        "type": "string",
+        "minLength": 1
+      },
+      "origin_session_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "task_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "phase": {
+        "type": "string",
+        "minLength": 1
+      },
+      "worker_session_event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "compression_source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "count",
+      "project",
+      "query",
+      "read_model",
+      "retrieval",
+      "results"
+    ],
+    "properties": {
+      "count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "query": {
+        "type": "string",
+        "minLength": 1
+      },
+      "retrieval": {
+        "type": "string",
+        "enum": [
+          "events",
+          "memory"
+        ]
+      },
+      "read_model": {
+        "type": "object",
+        "required": [
+          "future_projection",
+          "kind",
+          "optional_projection",
+          "projection",
+          "rebuild_required",
+          "source_of_truth"
+        ],
+        "properties": {
+          "future_projection": {
+            "type": "string",
+            "const": "optional_vector_projection"
+          },
+          "kind": {
+            "type": "string",
+            "const": "postgres_fts"
+          },
+          "projection": {
+            "type": "string",
+            "const": "events.search_document"
+          },
+          "rebuild_required": {
+            "type": "boolean",
+            "const": false
+          },
+          "source_of_truth": {
+            "type": "string",
+            "const": "events"
+          },
+          "optional_projection": {
+            "type": "object",
+            "required": [
+              "fallback_read_model",
+              "identity_key",
+              "kind",
+              "rebuild_strategy",
+              "required",
+              "source_of_truth",
+              "status"
+            ],
+            "properties": {
+              "fallback_read_model": {
+                "type": "string",
+                "const": "postgres_fts"
+              },
+              "identity_key": {
+                "type": "string",
+                "const": "event_id"
+              },
+              "kind": {
+                "type": "string",
+                "const": "semantic_vector"
+              },
+              "rebuild_strategy": {
+                "type": "string",
+                "const": "replay_runtime_events"
+              },
+              "required": {
+                "type": "boolean",
+                "const": false
+              },
+              "source_of_truth": {
+                "type": "string",
+                "const": "events"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "not_configured",
+                  "ready",
+                  "rebuild_required"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      }
+    },
+    "additionalProperties": false
+  }
+}

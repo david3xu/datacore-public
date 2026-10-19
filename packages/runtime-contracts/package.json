@@ -1,0 +1,33 @@
+{
+  "name": "@datacore/runtime-contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "bun-types": "^1.1.0"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "@datacore/lifecycle-vocabulary": "workspace:*",
+    "@datacore/platform-contracts": "workspace:*"
+  },
+  "exports": {
+    ".": "./index.ts",
+    "./json": "./json.ts",
+    "./executor-capability-projection": "./executor-capability-projection.ts",
+    "./role-skills": "./role-skills.ts",
+    "./runtime-client-contracts": "./runtime-client-contracts.ts",
+    "./runtime-http-paths": "./runtime-http-paths.ts",
+    "./runtime-mcp": "./runtime-mcp.ts",
+    "./event-preconditions": "./event-preconditions.ts",
+    "./event-normalization": "./event-normalization.ts",
+    "./event-schemas": "./event-schemas.ts",
+    "./schema-validation": "./schema-validation.ts",
+    "./schema-assets": "./schema-assets.ts",
+    "./worker-fleet-state": "./worker-fleet-state.ts"
+  },
+  "license": "MIT"
+}

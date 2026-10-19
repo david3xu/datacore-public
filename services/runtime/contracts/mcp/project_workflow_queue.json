@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/project_workflow_queue.json",
+  "title": "MCP tool: project_workflow_queue",
+  "name": "project_workflow_queue",
+  "description": "Project-scoped Runtime workflow queue summary that groups active tasks into runnable, review-ready, close-ready, lifecycle-blocked, and routing-blocked buckets.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project": { "type": "string", "minLength": 1 },
+      "task_limit": { "type": "integer", "minimum": 1, "maximum": 200 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "blocked_tasks",
+      "close_ready_tasks",
+      "front_door_action",
+      "lifecycle_blocked_tasks",
+      "project",
+      "review_pending_impl_tasks",
+      "review_ready_tasks",
+      "routing_blocked_tasks",
+      "runnable_tasks",
+      "total_active_tasks"
+    ],
+    "properties": {
+      "blocked_tasks": { "type": "array", "items": { "type": "object" } },
+      "close_ready_tasks": { "type": "array", "items": { "type": "object" } },
+      "front_door_action": {
+        "type": "string",
+        "const": "project_workflow_queue"
+      },
+      "lifecycle_blocked_tasks": { "type": "array", "items": { "type": "object" } },
+      "project": { "type": "string", "minLength": 1 },
+      "review_pending_impl_tasks": {
+        "type": "array",
+        "description": "Review tasks whose linked implementation task (via `review_for`) is not yet truly review-ready: either the impl task does not exist, has not reached `completed`, or has not produced every entry in its declared `required_evidence`. Workflow-reliability Step 3 — separates real review-ready from pre-created reviews waiting on implementation.",
+        "items": {
+          "type": "object",
+          "required": ["pending_reason", "review_for", "task_id"],
+          "properties": {
+            "pending_reason": {
+              "type": "string",
+              "enum": ["impl_task_incomplete", "impl_evidence_missing", "impl_task_missing"]
+            },
+            "review_for": { "type": "string", "minLength": 1 },
+            "impl_task": {
+              "type": "object",
+              "required": ["task_id"],
+              "properties": {
+                "task_id": { "type": "string", "minLength": 1 },
+                "status": { "type": "string" },
+                "required_evidence": {
+                  "type": "array",
+                  "items": { "type": "string", "minLength": 1 }
+                },
+                "evidence_present": {
+                  "type": "array",
+                  "items": { "type": "string", "minLength": 1 }
+                },
+                "evidence_missing": {
+                  "type": "array",
+                  "items": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        }
+      },
+      "review_ready_tasks": { "type": "array", "items": { "type": "object" } },
+      "routing_blocked_tasks": { "type": "array", "items": { "type": "object" } },
+      "runnable_tasks": { "type": "array", "items": { "type": "object" } },
+      "total_active_tasks": { "type": "integer", "minimum": 0 }
+    },
+    "additionalProperties": false
+  }
+}

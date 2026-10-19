@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "workers": [
+    {
+      "executor_id": "codex-worker-gpt-6.1-sol",
+      "agent_id": "codex-worker@gpt-6.1-sol",
+      "cli": "codex",
+      "model_alias": "gpt-6.1-sol",
+      "mcp_tool_bundle": "implementation_worker",
+      "phases": ["implementation", "rework"],
+      "is_default": false
+    },
+    {
+      "executor_id": "codex-worker-gpt-6-astra",
+      "agent_id": "codex-worker@gpt-6-astra",
+      "cli": "codex",
+      "model_alias": "gpt-6-astra",
+      "mcp_tool_bundle": "implementation_worker",
+      "phases": ["implementation", "rework"],
+      "is_default": false
+    },
+    {
+      "executor_id": "codex-worker-gpt-6-sol",
+      "agent_id": "codex-worker@gpt-6-sol",
+      "cli": "codex",
+      "model_alias": "gpt-6-sol",
+      "mcp_tool_bundle": "implementation_worker",
+      "phases": ["implementation", "rework"],
+      "is_default": false
+    },
+    {
+      "executor_id": "codex-worker-gpt-6-luna",
+      "agent_id": "codex-worker@gpt-6-luna",
+      "cli": "codex",
+      "model_alias": "gpt-6-luna",
+      "mcp_tool_bundle": "implementation_worker",
+      "phases": ["implementation", "rework"],
+      "is_default": true
+    },
+    {
+      "executor_id": "codex-review-gpt-6.1-sol",
+      "agent_id": "codex-review@gpt-6.1-sol",
+      "cli": "codex",
+      "model_alias": "gpt-6.1-sol",
+      "mcp_tool_bundle": "review_worker",
+      "phases": ["review"],
+      "is_default": false
+    },
+    {
+      "executor_id": "codex-review-gpt-6-astra",
+      "agent_id": "codex-review@gpt-6-astra",
+      "cli": "codex",
+      "model_alias": "gpt-6-astra",
+      "mcp_tool_bundle": "review_worker",
+      "phases": ["review"],
+      "is_default": false
+    },
+    {
+      "executor_id": "codex-review-gpt-6-sol",
+      "agent_id": "codex-review@gpt-6-sol",
+      "cli": "codex",
+      "model_alias": "gpt-6-sol",
+      "mcp_tool_bundle": "review_worker",
+      "phases": ["review"],
+      "is_default": false
+    },
+    {
+      "executor_id": "codex-review-gpt-6-luna",
+      "agent_id": "codex-review@gpt-6-luna",
+      "cli": "codex",
+      "model_alias": "gpt-6-luna",
+      "mcp_tool_bundle": "review_worker",
+      "phases": ["review"],
+      "is_default": true
+    },
+    {
+      "executor_id": "agy-worker-gemini-3.8-flash-high",
+      "agent_id": "agy@gemini-3.8-flash-high",
+      "cli": "agy",
+      "model_alias": "gemini-3.8-flash-high",
+      "mcp_tool_bundle": "implementation_worker",
+      "phases": ["implementation", "rework"],
+      "is_default": false
+    },
+    {
+      "executor_id": "agy-worker-gemini-3.7-flash-high",
+      "agent_id": "agy@gemini-3.7-flash-high",
+      "cli": "agy",
+      "model_alias": "gemini-3.7-flash-high",
+      "mcp_tool_bundle": "implementation_worker",
+      "phases": ["implementation", "rework"],
+      "is_default": false
+    },
+    {
+      "executor_id": "agy-worker-gemini-3.6-flash-high",
+      "agent_id": "agy@gemini-3.6-flash-high",
+      "cli": "agy",
+      "model_alias": "gemini-3.6-flash-high",
+      "mcp_tool_bundle": "implementation_worker",
+      "phases": ["implementation", "rework"],
+      "is_default": false
+    },
+    {
+      "executor_id": "agy-worker-gemini-3.1-pro-high",
+      "agent_id": "agy@gemini-3.1-pro-high",
+      "cli": "agy",
+      "model_alias": "gemini-3.1-pro-high",
+      "mcp_tool_bundle": "implementation_worker",
+      "phases": ["implementation", "rework"],
+      "is_default": false
+    },
+    {
+      "executor_id": "agy-worker-claude-sonnet-4-6",
+      "agent_id": "agy@claude-sonnet-4-6",
+      "cli": "agy",
+      "model_alias": "claude-sonnet-4-6",
+      "mcp_tool_bundle": "implementation_worker",
+      "phases": ["implementation", "rework"],
+      "is_default": false
+    },
+    {
+      "executor_id": "agy-worker-claude-opus-4-6-thinking",
+      "agent_id": "agy@claude-opus-4-6-thinking",
+      "cli": "agy",
+      "model_alias": "claude-opus-4-6-thinking",
+      "mcp_tool_bundle": "implementation_worker",
+      "phases": ["implementation", "rework"],
+      "is_default": false
+    },
+    {
+      "executor_id": "agy-worker-gpt-oss-120b-medium",
+      "agent_id": "agy@gpt-oss-120b-medium",
+      "cli": "agy",
+      "model_alias": "gpt-oss-120b-medium",
+      "mcp_tool_bundle": "implementation_worker",
+      "phases": ["implementation", "rework"],
+      "is_default": false
+    },
+    {
+      "executor_id": "agy-review-gemini-3.8-flash-high",
+      "agent_id": "agy-review@gemini-3.8-flash-high",
+      "cli": "agy",
+      "model_alias": "gemini-3.8-flash-high",
+      "mcp_tool_bundle": "review_worker",
+      "phases": ["review"],
+      "is_default": false
+    },
+    {
+      "executor_id": "agy-review-gemini-3.7-flash-high",
+      "agent_id": "agy-review@gemini-3.7-flash-high",
+      "cli": "agy",
+      "model_alias": "gemini-3.7-flash-high",
+      "mcp_tool_bundle": "review_worker",
+      "phases": ["review"],
+      "is_default": false
+    },
+    {
+      "executor_id": "agy-review-gemini-3.6-flash-high",
+      "agent_id": "agy-review@gemini-3.6-flash-high",
+      "cli": "agy",
+      "model_alias": "gemini-3.6-flash-high",
+      "mcp_tool_bundle": "review_worker",
+      "phases": ["review"],
+      "is_default": false
+    },
+    {
+      "executor_id": "agy-review-gemini-3.1-pro-high",
+      "agent_id": "agy-review@gemini-3.1-pro-high",
+      "cli": "agy",
+      "model_alias": "gemini-3.1-pro-high",
+      "mcp_tool_bundle": "review_worker",
+      "phases": ["review"],
+      "is_default": false
+    },
+    {
+      "executor_id": "agy-review-claude-sonnet-4-6",
+      "agent_id": "agy-review@claude-sonnet-4-6",
+      "cli": "agy",
+      "model_alias": "claude-sonnet-4-6",
+      "mcp_tool_bundle": "review_worker",
+      "phases": ["review"],
+      "is_default": false
+    },
+    {
+      "executor_id": "agy-review-claude-opus-4-6-thinking",
+      "agent_id": "agy-review@claude-opus-4-6-thinking",
+      "cli": "agy",
+      "model_alias": "claude-opus-4-6-thinking",
+      "mcp_tool_bundle": "review_worker",
+      "phases": ["review"],
+      "is_default": false
+    },
+    {
+      "executor_id": "agy-review-gpt-oss-120b-medium",
+      "agent_id": "agy-review@gpt-oss-120b-medium",
+      "cli": "agy",
+      "model_alias": "gpt-oss-120b-medium",
+      "mcp_tool_bundle": "review_worker",
+      "phases": ["review"],
+      "is_default": false
+    }
+  ]
+}

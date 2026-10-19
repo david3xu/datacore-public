@@ -1,0 +1,15 @@
+{
+  "product": "Datacore Local Edition",
+  "version": "__DATACORE_RUNTIME_VERSION__",
+  "components": {
+    "runtime": "__DATACORE_RUNTIME_VERSION__",
+    "coordinator": "__DATACORE_COORDINATOR_VERSION__",
+    "gateway": "__DATACORE_GATEWAY_VERSION__"
+  },
+  "images": {
+    "runtime": "datacore-local-runtime:__DATACORE_RUNTIME_VERSION__",
+    "coordinator": "datacore-local-coordinator:__DATACORE_COORDINATOR_VERSION__",
+    "gateway": "datacore-local-gateway:__DATACORE_GATEWAY_VERSION__",
+    "postgres": "postgres:16-alpine"
+  }
+}

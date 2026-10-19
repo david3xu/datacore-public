@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/event-schemas/task_action_request.json",
+  "title": "Task Action Request Event Input",
+  "type": "object",
+  "required": [
+    "source",
+    "project",
+    "type",
+    "content",
+    "context"
+  ],
+  "properties": {
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "const": "task_action_request"
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1
+    },
+    "context": {
+      "type": "object",
+      "required": [
+        "action",
+        "status",
+        "summary",
+        "task_id"
+      ],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "continue",
+            "delegate",
+            "review",
+            "rework"
+          ]
+        },
+        "assigned_to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requested_assigned_to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "created",
+            "assigned",
+            "in_progress",
+            "completed",
+            "blocked",
+            "failed",
+            "rework"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "auth_mode": {
+          "type": "string",
+          "enum": [
+            "agent_token",
+            "legacy_shared_key"
+          ]
+        },
+        "authenticated_agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "forwarded_agent_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

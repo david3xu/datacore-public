@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/http/task-team-state-response.json",
+  "title": "HTTP response: task team state",
+  "type": "object",
+  "required": [
+    "current_assigned_to",
+    "eligible_workers",
+    "lifecycle_readiness",
+    "latest_action_request",
+    "latest_review_verdict",
+    "lease",
+    "phase",
+    "project",
+    "review_for",
+    "rework_of",
+    "status",
+    "summary",
+    "task_id",
+    "task_type",
+    "workspace_intent",
+    "wake_readiness"
+  ],
+  "properties": {
+    "current_assigned_to": { "type": ["string", "null"] },
+    "eligible_workers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["agent_id", "live", "liveness_reason", "liveness_state", "registered"],
+        "properties": {
+          "agent_id": { "type": "string", "minLength": 1 },
+          "cli": { "type": "string", "minLength": 1 },
+          "last_heartbeat_at": { "type": "string", "format": "date-time" },
+          "launcher": { "type": "string", "minLength": 1 },
+          "live": { "type": "boolean" },
+          "live_session_started_at": { "type": "string", "format": "date-time" },
+          "liveness_reason": { "type": "string", "minLength": 1 },
+          "liveness_state": {
+            "type": "string",
+            "enum": ["heartbeat_invalid", "heartbeat_live", "heartbeat_stale", "launcher_hint", "not_live"]
+          },
+          "model_alias": { "type": "string", "minLength": 1 },
+          "registered": { "type": "boolean" },
+          "stale_after_seconds": { "type": "integer", "minimum": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "lifecycle_readiness": {
+      "type": "object",
+      "required": ["blockers", "ready", "summary"],
+      "properties": {
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["category", "reason"],
+            "properties": {
+              "category": {
+                "type": "string",
+                "enum": [
+                  "active_rework",
+                  "missing_workspace_intent",
+                  "missing_decision_readiness",
+                  "missing_lesson_capture",
+                  "missing_required_evidence",
+                  "missing_review_verdict",
+                  "no_eligible_worker",
+                  "unsafe_workspace_target",
+                  "task_blocked"
+                ]
+              },
+              "escalation_reason": { "type": "string", "minLength": 1 },
+              "missing_evidence": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "reason": { "type": "string", "minLength": 1 },
+              "related_task_id": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "ready": { "type": "boolean" },
+        "summary": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "latest_action_request": {
+      "type": ["object", "null"],
+      "required": ["action", "event_id", "requested_assigned_to", "source", "timestamp"],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": ["continue", "delegate", "review", "rework"]
+        },
+        "event_id": { "type": "string", "format": "uuid" },
+        "requested_assigned_to": { "type": ["string", "null"] },
+        "source": { "type": "string", "minLength": 1 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "latest_review_verdict": {
+      "type": ["object", "null"],
+      "required": ["content", "evidence", "event_id", "source", "timestamp", "verdict"],
+      "properties": {
+        "content": { "type": "string", "minLength": 1 },
+        "evidence": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "event_id": { "type": "string", "format": "uuid" },
+        "source": { "type": "string", "minLength": 1 },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "verdict": {
+          "type": "string",
+          "enum": ["approved", "rework_requested", "escalated"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "lease": {
+      "type": ["object", "null"],
+      "required": [
+        "claimed_at",
+        "claimant_agent_id",
+        "expires_at",
+        "lease_id",
+        "project",
+        "released_at",
+        "task_id",
+        "task_type",
+        "work_kind"
+      ],
+      "properties": {
+        "claimed_at": { "type": "string", "format": "date-time" },
+        "claimant_agent_id": { "type": "string", "minLength": 1 },
+        "expires_at": { "type": "string", "format": "date-time" },
+        "lease_id": { "type": "string", "format": "uuid" },
+        "project": { "type": "string", "minLength": 1 },
+        "released_at": { "type": ["string", "null"], "format": "date-time" },
+        "task_id": { "type": "string", "minLength": 1 },
+        "task_type": { "type": ["string", "null"] },
+        "work_kind": { "type": "string", "const": "task" }
+      },
+      "additionalProperties": false
+    },
+    "phase": { "type": ["string", "null"] },
+    "project": { "type": "string", "minLength": 1 },
+    "review_for": { "type": ["string", "null"] },
+    "rework_of": { "type": ["string", "null"] },
+    "status": { "type": "string", "minLength": 1 },
+    "summary": { "type": "string", "minLength": 1 },
+    "task_id": { "type": "string", "minLength": 1 },
+    "task_type": { "type": ["string", "null"] },
+    "workspace_intent": {
+      "type": ["object", "null"],
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["existing_repo", "new_repo", "scratch_artifact"]
+        },
+        "target_repo_path": { "type": "string", "minLength": 1 },
+        "target_github_repo": { "type": "string", "minLength": 1 },
+        "forbidden_paths": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "workspace_path": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "wake_readiness": {
+      "type": "object",
+      "required": ["blocked_agent_id", "reason", "state"],
+      "properties": {
+        "blocked_agent_id": { "type": ["string", "null"] },
+        "reason": { "type": "string", "minLength": 1 },
+        "state": {
+          "type": "string",
+          "enum": ["leased", "no_eligible_worker", "ready"]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

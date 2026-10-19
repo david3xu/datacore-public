@@ -1,0 +1,27 @@
+{
+  "name": "@datacore/runtime-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@datacore/platform-test-support": "workspace:*",
+    "bun-types": "^1.1.0"
+  },
+  "dependencies": {
+    "@datacore/lifecycle-vocabulary": "workspace:*",
+    "@datacore/runtime-contracts": "workspace:*"
+  },
+  "exports": {
+    ".": "./index.ts",
+    "./config": "./config.ts",
+    "./coordinator": "./coordinator.ts",
+    "./coordinator-contracts": "./coordinator-contracts.ts",
+    "./errors": "./errors.ts",
+    "./gateway": "./gateway.ts",
+    "./gateway-contracts": "./gateway-contracts.ts"
+  },
+  "license": "MIT"
+}

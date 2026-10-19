@@ -1,0 +1,32 @@
+title = "Datacore public source secret scanning"
+
+[extend]
+useDefault = true
+
+# The default generic rules did not detect every historical Datacore token.
+# Match long literal credentials assigned to these exact generated-state keys.
+[[rules]]
+id = "datacore-literal-service-credential"
+description = "Literal Datacore Runtime or Gateway service credential"
+regex = '''(?i)DATACORE_(?:RUNTIME_BEARER_TOKEN|GATEWAY_PROVIDER_API_KEY)[ \t"']*[:=][ \t]*["']?([A-Za-z0-9_/+=-]{40,})'''
+secretGroup = 1
+keywords = ["DATACORE_RUNTIME_BEARER_TOKEN", "DATACORE_GATEWAY_PROVIDER_API_KEY"]
+
+# Exact test-only values, in their exact fixture files. Other values in these
+# same files remain subject to all default and Datacore-specific rules.
+[[allowlists]]
+description = "Four reviewed synthetic authentication fixtures"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^(?:coordinator-e2e-test-api-key|dc_coordinator-main_abcdef0123|slice1-test-encryption-key|slice4-test-encryption-key)$''']
+paths = ['''(?:^|/)(?:deploy/local-edition/support/doctor\.test\.ts|services/coordinator/tests/integration/coordinator-e2e\.integration\.test\.ts|services/runtime/tests/e2e/(?:events\.slice1|facts\.projection)\.e2e\.test\.ts)$''']
+
+# These documentation commands contain literal YOUR_* placeholders, not keys.
+[[allowlists]]
+description = "Reviewed YOUR_* authorization placeholders in the two Runtime guides"
+targetRules = ["curl-auth-header"]
+condition = "AND"
+regexTarget = "match"
+regexes = ['''Bearer YOUR_(?:DEMO_AGENT|CLAUDE_CODE|REVIEW_AGENT)_TOKEN''']
+paths = ['''(?:^|/)services/runtime/(?:SETUP|USER-GUIDE)\.md$''']

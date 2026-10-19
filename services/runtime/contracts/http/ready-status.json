@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/http/ready-status.json",
+  "title": "Readiness Status",
+  "type": "object",
+  "required": [
+    "status",
+    "storage",
+    "search",
+    "service",
+    "version",
+    "uptime_seconds",
+    "schema_version",
+    "event_count",
+    "projected_fact_count"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "degraded"
+      ]
+    },
+    "storage": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "degraded"
+      ]
+    },
+    "search": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "degraded"
+      ]
+    },
+    "service": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Service identifier; always 'datacore' for this runtime."
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Runtime version, sourced from package.json at build time."
+    },
+    "uptime_seconds": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Seconds since runtime start."
+    },
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Storage schema version the runtime expects. Mismatched value vs the database means a migration has not run yet."
+    },
+    "event_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total events currently in the events table. Cheap signal that storage is responding to real queries, not just SELECT 1."
+    },
+    "projected_fact_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total rows currently in the projected_facts table. Read alongside event_count to gauge whether the projection is roughly current; the projection is rebuildable via POST /api/v1/facts/rebuild."
+    }
+  },
+  "additionalProperties": false
+}

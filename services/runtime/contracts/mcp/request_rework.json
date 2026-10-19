@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/request_rework.json",
+  "title": "MCP tool: request_rework",
+  "name": "request_rework",
+  "description": "Thin front-door wrapper that records a rework_requested verdict against a review task and returns review/reviewed task state.",
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "content",
+      "source",
+      "task_id"
+    ],
+    "properties": {
+      "content": {
+        "type": "string",
+        "minLength": 1
+      },
+      "evidence": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "task_id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "front_door_action",
+      "review_task_team_state",
+      "review_verdict",
+      "reviewed_task_team_state"
+    ],
+    "properties": {
+      "front_door_action": {
+        "type": "string",
+        "const": "request_rework"
+      },
+      "review_task_team_state": {
+        "type": "object"
+      },
+      "review_verdict": {
+        "type": "object"
+      },
+      "reviewed_task_team_state": {
+        "type": "object"
+      }
+    },
+    "additionalProperties": false
+  }
+}

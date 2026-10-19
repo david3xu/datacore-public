@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "datacore": {
+      "type": "streamable-http",
+      "url": "http://localhost:43123/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_CURSOR_AGENT_TOKEN"
+      }
+    }
+  }
+}

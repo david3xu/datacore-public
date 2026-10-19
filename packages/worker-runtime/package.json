@@ -1,0 +1,23 @@
+{
+  "name": "@datacore/worker-runtime",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@datacore/lifecycle-vocabulary": "workspace:*",
+    "@datacore/runtime-contracts": "workspace:*",
+    "@datacore/workspace-tooling": "workspace:*"
+  },
+  "devDependencies": {
+    "bun-types": "^1.1.0"
+  },
+  "exports": {
+    ".": "./index.ts",
+    "./handoff-orchestrator": "./handoff-orchestrator.ts"
+  },
+  "license": "MIT"
+}

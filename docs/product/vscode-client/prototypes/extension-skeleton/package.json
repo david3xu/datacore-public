@@ -1,0 +1,98 @@
+{
+  "name": "datacore-chat-skeleton",
+  "displayName": "Datacore Chat (skeleton)",
+  "description": "Runnable F5 skeleton: Copilot-style chat with a size toggle. Compact = narrow sidebar (sessions + input, one column). Expanded = wide editor panel (sessions left, chat right). Presentation-only.",
+  "version": "0.0.9",
+  "private": true,
+  "engines": {
+    "vscode": "^1.84.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "datacoreSkeleton",
+          "title": "Chat",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "datacoreSkeleton": [
+        {
+          "id": "datacore.skeleton.chat",
+          "name": "Chat",
+          "type": "webview"
+        }
+      ]
+    },
+    "submenus": [
+      {
+        "id": "datacore.skeleton.newMenu",
+        "label": "New",
+        "icon": "$(add)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "datacore.skeleton.newChat",
+        "title": "New Chat",
+        "category": "Datacore"
+      },
+      {
+        "command": "datacore.skeleton.newAgent",
+        "title": "New Agent",
+        "category": "Datacore"
+      },
+      {
+        "command": "datacore.skeleton.settings",
+        "title": "Settings",
+        "category": "Datacore",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "datacore.skeleton.more",
+        "title": "More Actions",
+        "category": "Datacore",
+        "icon": "$(ellipsis)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "submenu": "datacore.skeleton.newMenu",
+          "when": "view == datacore.skeleton.chat",
+          "group": "navigation@1"
+        },
+        {
+          "command": "datacore.skeleton.settings",
+          "when": "view == datacore.skeleton.chat",
+          "group": "navigation@2"
+        },
+        {
+          "command": "datacore.skeleton.more",
+          "when": "view == datacore.skeleton.chat",
+          "group": "navigation@9"
+        }
+      ],
+      "datacore.skeleton.newMenu": [
+        {
+          "command": "datacore.skeleton.newChat",
+          "group": "1_new@1"
+        },
+        {
+          "command": "datacore.skeleton.newAgent",
+          "group": "1_new@2"
+        }
+      ]
+    }
+  },
+  "license": "MIT"
+}

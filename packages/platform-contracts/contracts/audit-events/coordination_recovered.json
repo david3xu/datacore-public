@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/event-schemas/coordination_recovered.json",
+  "title": "Coordinator watchdog recovery event input",
+  "description": "Written by a Coordinator watchdog (escalation, recovery, worker-session) when it forks a retry of a task. Unlike coordination_escalated, the task may never have been claimed, so no lease is required.",
+  "type": "object",
+  "required": ["source", "type", "content", "context"],
+  "properties": {
+    "project": { "type": "string", "minLength": 1 },
+    "source": { "type": "string", "minLength": 1 },
+    "type": { "const": "coordination_recovered" },
+    "content": { "type": "string", "minLength": 1 },
+    "context": {
+      "type": "object",
+      "required": ["work_kind", "work_id"],
+      "properties": {
+        "work_kind": { "type": "string", "minLength": 1 },
+        "work_id": { "type": "string", "minLength": 1 },
+        "lease_id": { "type": "string", "format": "uuid" },
+        "target_agent": { "type": "string", "minLength": 1 },
+        "recovery_reason": { "type": "string", "minLength": 1 },
+        "effective_agent": { "type": "string", "minLength": 1 },
+        "proxy_agent": { "type": "string", "minLength": 1 },
+        "auth_mode": { "type": "string", "minLength": 1 },
+        "authenticated_agent_id": { "type": "string", "minLength": 1 },
+        "forwarded_agent_id": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "additionalProperties": false
+}

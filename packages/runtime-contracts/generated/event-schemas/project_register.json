@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/event-schemas/project_register.json",
+  "title": "Project register event",
+  "description": "Runtime-owned project envelope event for graph foundation and project-scoped graph work.",
+  "allOf": [
+    { "$ref": "./_envelope.json" },
+    {
+      "type": "object",
+      "properties": {
+        "type": { "const": "project_register" },
+        "context": {
+          "type": "object",
+          "properties": {
+            "project_label": { "type": "string", "minLength": 1 },
+            "summary": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": true
+        }
+      },
+      "required": ["type"]
+    }
+  ]
+}

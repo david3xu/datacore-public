@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/get_project_graph_snapshot.json",
+  "title": "MCP tool: get_project_graph_snapshot",
+  "name": "get_project_graph_snapshot",
+  "description": "Read a project-scoped graph snapshot grouped by current graph event family, including per-family truncation metadata.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "front_door_action",
+      "project",
+      "snapshot_generated_at",
+      "snapshot_event_limit_per_family",
+      "possibly_truncated",
+      "counts",
+      "project_register",
+      "doc_nodes",
+      "doc_edges",
+      "code_nodes",
+      "code_edges",
+      "bridge_edges"
+    ],
+    "properties": {
+      "front_door_action": { "type": "string", "const": "get_project_graph_snapshot" },
+      "project": { "type": "string", "minLength": 1 },
+      "snapshot_generated_at": { "type": "string", "format": "date-time" },
+      "snapshot_event_limit_per_family": { "type": "integer", "minimum": 1 },
+      "possibly_truncated": { "type": "boolean" },
+      "counts": {
+        "type": "object",
+        "required": ["project_register", "doc_nodes", "doc_edges", "code_nodes", "code_edges", "bridge_edges"],
+        "properties": {
+          "project_register": { "type": "integer", "minimum": 0 },
+          "doc_nodes": { "type": "integer", "minimum": 0 },
+          "doc_edges": { "type": "integer", "minimum": 0 },
+          "code_nodes": { "type": "integer", "minimum": 0 },
+          "code_edges": { "type": "integer", "minimum": 0 },
+          "bridge_edges": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": false
+      },
+      "project_register": { "type": "array", "items": { "type": "object" } },
+      "doc_nodes": { "type": "array", "items": { "type": "object" } },
+      "doc_edges": { "type": "array", "items": { "type": "object" } },
+      "code_nodes": { "type": "array", "items": { "type": "object" } },
+      "code_edges": { "type": "array", "items": { "type": "object" } },
+      "bridge_edges": { "type": "array", "items": { "type": "object" } }
+    },
+    "additionalProperties": false
+  }
+}

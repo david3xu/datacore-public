@@ -1,0 +1,42 @@
+# Files that don't belong in the image. Each entry is here for a reason;
+# resist the urge to over-prune common things — any file the runtime
+# might need at startup must NOT be ignored.
+
+# Build / IDE artifacts
+node_modules
+dist
+.tsbuildinfo
+*.log
+
+# Local-only files
+.env
+.env.local
+.env.*.local
+
+# Tests, scripts, and review docs run in CI, not in the image
+tests
+scripts
+
+# Repo metadata that has no runtime consumer
+.git
+.gitignore
+.github
+
+# Large narrative docs — kept out of the image to keep size honest.
+# `contracts/` STAYS — it is required at runtime for schema validation.
+# `docs/` is excluded; nothing under it is loaded by the runtime.
+docs
+README.md
+CHANGELOG.md
+SETUP.md
+SECURITY.md
+PRIVACY.md
+plan.md
+AGENTS.md
+CLAUDE.md
+
+# Dev container/compose definitions — the image is built from this
+# Dockerfile, not from compose.
+deploy
+docker-compose.yml
+docker-compose.*.yml

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/event-schemas/coordination_dispatch_requested.json",
+  "title": "Coordinator requested a worker dispatch event input",
+  "description": "Coordinator records the intent to dispatch work so the host worker bridge can pull it instead of receiving a pushed call (ADR 0027, ADR 0025 item C1). intent_id is the key the bridge's exclusive claim is taken against, so it must be unique per dispatch attempt rather than per task. Fulfilment is recorded by the bridge as coordination_dispatched, and failure as coordination_failed; this event deliberately introduces no separate outcome type, so retry-state and the escalation watchdogs keep consuming the vocabulary they already consume.",
+  "type": "object",
+  "required": ["source", "type", "content", "context"],
+  "properties": {
+    "project": { "type": "string", "minLength": 1 },
+    "source": { "type": "string", "minLength": 1 },
+    "type": { "const": "coordination_dispatch_requested" },
+    "content": { "type": "string", "minLength": 1 },
+    "context": {
+      "type": "object",
+      "required": [
+        "work_kind",
+        "work_id",
+        "intent_id",
+        "target_agent",
+        "executor_id",
+        "attempt",
+        "summary"
+      ],
+      "properties": {
+        "work_kind": { "type": "string", "minLength": 1 },
+        "work_id": { "type": "string", "minLength": 1 },
+        "intent_id": { "type": "string", "format": "uuid" },
+        "target_agent": { "type": "string", "minLength": 1 },
+        "executor_id": { "type": "string", "minLength": 1 },
+        "attempt": { "type": "integer", "minimum": 1 },
+        "summary": { "type": "string", "minLength": 1 },
+        "task_complexity": { "type": "string", "minLength": 1 },
+        "lease_id": { "type": "string", "format": "uuid" },
+        "workspace": { "type": "string", "minLength": 1 },
+        "effective_agent": { "type": "string", "minLength": 1 },
+        "proxy_agent": { "type": "string", "minLength": 1 },
+        "auth_mode": { "type": "string", "minLength": 1 },
+        "authenticated_agent_id": { "type": "string", "minLength": 1 },
+        "forwarded_agent_id": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,191 @@
+{
+  "workers": [
+    {
+      "agent_id": "codex-worker@gpt-6.1-sol",
+      "cli": "codex",
+      "model_alias": "gpt-6.1-sol",
+      "phases": [
+        "implementation",
+        "rework"
+      ]
+    },
+    {
+      "agent_id": "codex-worker@gpt-6-astra",
+      "cli": "codex",
+      "model_alias": "gpt-6-astra",
+      "phases": [
+        "implementation",
+        "rework"
+      ]
+    },
+    {
+      "agent_id": "codex-worker@gpt-6-sol",
+      "cli": "codex",
+      "model_alias": "gpt-6-sol",
+      "phases": [
+        "implementation",
+        "rework"
+      ]
+    },
+    {
+      "agent_id": "codex-worker@gpt-6-luna",
+      "cli": "codex",
+      "model_alias": "gpt-6-luna",
+      "phases": [
+        "implementation",
+        "rework"
+      ]
+    },
+    {
+      "agent_id": "codex-review@gpt-6.1-sol",
+      "cli": "codex",
+      "model_alias": "gpt-6.1-sol",
+      "phases": [
+        "review"
+      ]
+    },
+    {
+      "agent_id": "codex-review@gpt-6-astra",
+      "cli": "codex",
+      "model_alias": "gpt-6-astra",
+      "phases": [
+        "review"
+      ]
+    },
+    {
+      "agent_id": "codex-review@gpt-6-sol",
+      "cli": "codex",
+      "model_alias": "gpt-6-sol",
+      "phases": [
+        "review"
+      ]
+    },
+    {
+      "agent_id": "codex-review@gpt-6-luna",
+      "cli": "codex",
+      "model_alias": "gpt-6-luna",
+      "phases": [
+        "review"
+      ]
+    },
+    {
+      "agent_id": "agy@gemini-3.8-flash-high",
+      "cli": "agy",
+      "model_alias": "gemini-3.8-flash-high",
+      "phases": [
+        "implementation",
+        "rework"
+      ]
+    },
+    {
+      "agent_id": "agy@gemini-3.7-flash-high",
+      "cli": "agy",
+      "model_alias": "gemini-3.7-flash-high",
+      "phases": [
+        "implementation",
+        "rework"
+      ]
+    },
+    {
+      "agent_id": "agy@gemini-3.6-flash-high",
+      "cli": "agy",
+      "model_alias": "gemini-3.6-flash-high",
+      "phases": [
+        "implementation",
+        "rework"
+      ]
+    },
+    {
+      "agent_id": "agy@gemini-3.1-pro-high",
+      "cli": "agy",
+      "model_alias": "gemini-3.1-pro-high",
+      "phases": [
+        "implementation",
+        "rework"
+      ]
+    },
+    {
+      "agent_id": "agy@claude-sonnet-4-6",
+      "cli": "agy",
+      "model_alias": "claude-sonnet-4-6",
+      "phases": [
+        "implementation",
+        "rework"
+      ]
+    },
+    {
+      "agent_id": "agy@claude-opus-4-6-thinking",
+      "cli": "agy",
+      "model_alias": "claude-opus-4-6-thinking",
+      "phases": [
+        "implementation",
+        "rework"
+      ]
+    },
+    {
+      "agent_id": "agy@gpt-oss-120b-medium",
+      "cli": "agy",
+      "model_alias": "gpt-oss-120b-medium",
+      "phases": [
+        "implementation",
+        "rework"
+      ]
+    },
+    {
+      "agent_id": "agy-review@gemini-3.8-flash-high",
+      "cli": "agy",
+      "model_alias": "gemini-3.8-flash-high",
+      "phases": [
+        "review"
+      ]
+    },
+    {
+      "agent_id": "agy-review@gemini-3.7-flash-high",
+      "cli": "agy",
+      "model_alias": "gemini-3.7-flash-high",
+      "phases": [
+        "review"
+      ]
+    },
+    {
+      "agent_id": "agy-review@gemini-3.6-flash-high",
+      "cli": "agy",
+      "model_alias": "gemini-3.6-flash-high",
+      "phases": [
+        "review"
+      ]
+    },
+    {
+      "agent_id": "agy-review@gemini-3.1-pro-high",
+      "cli": "agy",
+      "model_alias": "gemini-3.1-pro-high",
+      "phases": [
+        "review"
+      ]
+    },
+    {
+      "agent_id": "agy-review@claude-sonnet-4-6",
+      "cli": "agy",
+      "model_alias": "claude-sonnet-4-6",
+      "phases": [
+        "review"
+      ]
+    },
+    {
+      "agent_id": "agy-review@claude-opus-4-6-thinking",
+      "cli": "agy",
+      "model_alias": "claude-opus-4-6-thinking",
+      "phases": [
+        "review"
+      ]
+    },
+    {
+      "agent_id": "agy-review@gpt-oss-120b-medium",
+      "cli": "agy",
+      "model_alias": "gpt-oss-120b-medium",
+      "phases": [
+        "review"
+      ]
+    }
+  ]
+}

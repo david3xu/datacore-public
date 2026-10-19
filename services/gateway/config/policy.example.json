@@ -1,0 +1,17 @@
+{
+  "default_action": "deny",
+  "rules": [
+    {
+      "rule_id": "allow-mock-default",
+      "agents": ["agent-alpha"],
+      "providers": ["mock"],
+      "models": ["mock-echo-v1"]
+    },
+    {
+      "rule_id": "allow-openai-compatible-default",
+      "agents": ["agent-alpha"],
+      "providers": ["openai-compatible"],
+      "models": ["gpt-4o-mini"]
+    }
+  ]
+}

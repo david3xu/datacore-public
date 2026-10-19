@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/http/worker-fleet-state-read-response.json",
+  "title": "HTTP response: stored worker fleet state",
+  "description": "age_seconds is part of the response rather than an internal detail because a reader must be able to tell a fresh publish from a frozen one. Presence older than the staleness window is not evidence of liveness, and a caller that cannot see the age cannot distinguish a dead publisher from an idle fleet.",
+  "type": "object",
+  "required": ["age_seconds", "entry_count", "kind", "publisher_agent_id", "state", "state_version", "stored_at"],
+  "properties": {
+    "age_seconds": { "type": "integer", "minimum": 0 },
+    "entry_count": { "type": "integer", "minimum": 0 },
+    "kind": { "type": "string", "enum": ["presence", "project_workspaces", "registry"] },
+    "publisher_agent_id": { "type": "string", "minLength": 1 },
+    "state": { "type": "object" },
+    "state_version": { "type": "integer", "minimum": 1 },
+    "stored_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

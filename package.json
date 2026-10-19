@@ -1,0 +1,39 @@
+{
+  "name": "datacore-platform-workspace",
+  "private": true,
+  "packageManager": "bun@1.3.13",
+  "scripts": {
+    "test:packages": "bash scripts/test-workspace-packages.sh",
+    "install:workspace": "bash scripts/sync-workspace-install.sh",
+    "install:workspace:clean": "bash scripts/sync-workspace-install.sh --clean-only",
+    "install:workspace:update": "bash scripts/sync-workspace-install.sh --update-lock",
+    "hosted:config:check": "bun run infra/hosted/config/generate.ts --check",
+    "hosted:config:write": "bun run infra/hosted/config/generate.ts --write",
+    "cutover:workflow-report": "bash scripts/coordinator-cutover-report.sh",
+    "proof:memory": "bash scripts/prove-memory-compression.sh"
+  },
+  "workspaces": [
+    "clients/*",
+    "services/*",
+    "packages/*",
+    "deploy/host-worker-bridge"
+  ],
+  "devDependencies": {
+    "bun-types": "^1.1.0",
+    "typescript": "^5.4.0"
+  },
+  "overrides": {
+    "@types/node": "20.19.43"
+  },
+  "dependencies": {
+    "@datacore/lifecycle-vocabulary": "workspace:*",
+    "@datacore/memory-tools": "workspace:*",
+    "@datacore/observability": "workspace:*",
+    "@datacore/operator-diagnostics": "workspace:*",
+    "@datacore/platform-contracts": "workspace:*",
+    "@datacore/runtime-contracts": "workspace:*",
+    "@datacore/worker-runtime": "workspace:*",
+    "@datacore/workspace-tooling": "workspace:*"
+  },
+  "license": "MIT"
+}

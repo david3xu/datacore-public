@@ -1,0 +1,281 @@
+[
+  {
+    "executor_id": "quickstart-implementation-worker",
+    "mode": "cli",
+    "target_agent": "worker-main",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/compose/complete-task.sh"
+    ],
+    "env_allowlist": [
+      "WORKER_RUNTIME_URL",
+      "WORKER_RUNTIME_TOKEN"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 2,
+    "max_parallelism": 1
+  },
+  {
+    "executor_id": "quickstart-review-worker",
+    "mode": "cli",
+    "target_agent": "reviewer-main",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/compose/complete-task.sh"
+    ],
+    "env_allowlist": [
+      "WORKER_RUNTIME_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "REVIEWER_RUNTIME_TOKEN"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 2,
+    "max_parallelism": 1
+  },
+  {
+    "executor_id": "quickstart-memory-compression-worker",
+    "mode": "cli",
+    "target_agent": "memory-compression-worker",
+    "mcp_tool_bundles": [
+      "memory_specialist"
+    ],
+    "task_types": [
+      "memory.compression"
+    ],
+    "command": [
+      "bun",
+      "-e",
+      "const mod = await import('@datacore/memory-tools/memory-compression-worker'); process.exit(await mod.main());"
+    ],
+    "env_allowlist": [
+      "WORKER_RUNTIME_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "DATACORE_MEMORY_COMPRESSION_TARGET_PROJECT"
+    ],
+    "timeout_seconds": 120,
+    "retry_budget": 2,
+    "max_parallelism": 1
+  },
+  {
+    "executor_id": "local-auto-workflow-coordinator-proof",
+    "mode": "cli",
+    "target_agent": "claude-worker@opus",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "projects": [
+      "datacore-platform"
+    ],
+    "task_types": [
+      "auto-workflow.coordinator-proof"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/compose/complete-task.sh"
+    ],
+    "env_allowlist": [
+      "WORKER_RUNTIME_URL",
+      "WORKER_RUNTIME_TOKEN"
+    ],
+    "timeout_seconds": 60,
+    "retry_budget": 1,
+    "max_parallelism": 1
+  },
+  {
+    "executor_id": "claude-code-lifecycle-operator",
+    "mode": "cli",
+    "target_agent": "claude-code-lifecycle-operator-local-20260514",
+    "mcp_tool_bundles": [
+      "lifecycle_operator"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "_note": "This is a curated executor example, not an automatic projection of the hosted worker registry. The supported CLI/model roster lives in packages/platform-contracts/src/ai-worker-catalog; configure additional executors explicitly when the installed CLI supports the selected identity. Implementation and review use separate agent IDs because assertReviewerIsolation rejects one target for both phases.",
+    "executor_id": "claude-worker-opus",
+    "mode": "cli",
+    "target_agent": "claude-worker@opus",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "claude-worker-sonnet",
+    "mode": "cli",
+    "target_agent": "claude-worker@sonnet",
+    "is_default": true,
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "claude-worker-haiku",
+    "mode": "cli",
+    "target_agent": "claude-worker@haiku",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "claude-review-opus",
+    "mode": "cli",
+    "target_agent": "claude-review@opus",
+    "is_default": true,
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "claude-review-sonnet",
+    "mode": "cli",
+    "target_agent": "claude-review@sonnet",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "claude-review-haiku",
+    "mode": "cli",
+    "target_agent": "claude-review@haiku",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  }
+]

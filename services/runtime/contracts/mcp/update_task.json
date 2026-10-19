@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/update_task.json",
+  "title": "MCP tool: update_task",
+  "name": "update_task",
+  "description": "Update a task lifecycle by writing a task_update, task_complete, task_block, or task_fail event.",
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "task_id",
+      "source",
+      "status",
+      "content"
+    ],
+    "properties": {
+      "task_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "assigned",
+          "in_progress",
+          "completed",
+          "blocked",
+          "failed",
+          "rework"
+        ]
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "assigned_to": {
+        "type": "string",
+        "minLength": 1
+      },
+      "task_type": {
+        "type": "string",
+        "minLength": 1
+      },
+      "phase": {
+        "type": "string",
+        "enum": [
+          "research",
+          "design",
+          "decision",
+          "implementation",
+          "review",
+          "rework",
+          "close"
+        ]
+      },
+      "parent_task_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "depends_on": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "rework_of": {
+        "type": "string",
+        "minLength": 1
+      },
+      "decision_ref": {
+        "type": "string",
+        "minLength": 1
+      },
+      "escalation_reason": {
+        "type": "string",
+        "minLength": 1
+      },
+      "executor_profile_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "context": {
+        "type": "object"
+      },
+      "review_for": {
+        "type": "string",
+        "minLength": 1
+      },
+      "review_verdict": {
+        "type": "string",
+        "minLength": 1
+      },
+      "evidence": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required_evidence": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "workspace_intent": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["existing_repo", "new_repo", "scratch_artifact"]
+          },
+          "target_repo_path": { "type": "string", "minLength": 1 },
+          "target_github_repo": { "type": "string", "minLength": 1 },
+          "forbidden_paths": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "workspace_path": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      },
+      "metadata": {
+        "type": "object"
+      },
+      "response_mode": {
+        "type": "string",
+        "enum": ["full", "minimal"],
+        "description": "Optional response projection. Defaults to full. minimal acknowledges the write without echoing content/context."
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "event_id",
+      "timestamp",
+      "project",
+      "source",
+      "type"
+    ],
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "timestamp": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "task_update",
+          "task_complete",
+          "task_block",
+          "task_fail"
+        ]
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1
+      },
+      "context": {
+        "type": "object"
+      }
+    },
+    "additionalProperties": false
+  }
+}

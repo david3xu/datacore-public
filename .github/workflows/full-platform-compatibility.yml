@@ -1,0 +1,80 @@
+name: full-platform-compatibility
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      rows: ${{ steps.read.outputs.rows }}
+
+    steps:
+      - name: Checkout platform repository
+        uses: actions/checkout@v4
+
+      - name: Read declared full-platform tuples
+        id: read
+        run: |
+          node -e 'const { readFileSync } = require("node:fs"); const rows = JSON.parse(readFileSync("compatibility/full-platform.json", "utf8")).rows; console.log(`rows=${JSON.stringify(rows)}`);' >> "$GITHUB_OUTPUT"
+
+  prove:
+    needs: matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        row: ${{ fromJSON(needs.matrix.outputs.rows) }}
+
+    steps:
+      - name: Checkout platform repository
+        uses: actions/checkout@v4
+
+      - name: Verify imported service directories exist
+        run: |
+          test -d services/runtime
+          test -d services/coordinator
+          test -d services/gateway
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3"
+
+      - name: Install workspace dependencies
+        run: bun run install:workspace
+
+      - name: Prove the declared full-platform tuple from imported services
+        env:
+          DATACORE_PROOF_PROJECT: full-platform-ci
+          # Build the runtime from the in-repo services/runtime source and the
+          # coordinator/gateway from the repo root, the same values the root
+          # .env.example and the front-door proof use. Without these the proof
+          # stopped at "Manifest field is missing or empty: runtime_image".
+          DATACORE_RUNTIME_SOURCE_DIR: services/runtime
+          DATACORE_RUNTIME_SOURCE_IMAGE: datacore-runtime:full-platform-ci
+          DATACORE_COORDINATOR_BUILD_CONTEXT: .
+          DATACORE_GATEWAY_BUILD_CONTEXT: .
+          # Platform bootstrap identities, required from the operator boundary
+          # (no repository defaults). Named like the gateway and coordinator
+          # compatibility workflows' CI identities. The proof itself supplies
+          # the compose project, project scope, and executor config path.
+          DATACORE_COORDINATOR_AGENT_ID: full-platform-ci-coordinator
+          DATACORE_BOOTSTRAP_WORKER_AGENT_ID: worker-main
+          # The host worker bridge requires an explicit drain window and has no
+          # default by design. CI tears the stack down, so force-close (0).
+          DATACORE_WORKER_BRIDGE_DRAIN_TIMEOUT_MS: "0"
+          # Also required with no default; 2.0 is the value the bridge's own
+          # startup error suggests.
+          DATACORE_RUNTIME_LOOKUP_TIMEOUT_SECONDS: "2.0"
+          DATACORE_GATEWAY_AGENT_ID: full-platform-ci-gateway
+          DATACORE_GATEWAY_CALLER_AGENT_ID: full-platform-ci-caller
+        run: bash scripts/full-platform-compatibility-proof.sh

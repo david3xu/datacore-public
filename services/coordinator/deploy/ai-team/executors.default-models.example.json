@@ -1,0 +1,164 @@
+[
+  {
+    "_note": "This is a curated executor example, not an automatic projection of the hosted worker registry. The supported CLI/model roster lives in packages/platform-contracts/src/ai-worker-catalog; configure additional executors explicitly when the installed CLI supports the selected identity. Implementation and review use separate agent IDs because assertReviewerIsolation rejects one target for both phases.",
+    "executor_id": "claude-worker-opus",
+    "mode": "cli",
+    "target_agent": "claude-worker@opus",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "claude-worker-sonnet",
+    "mode": "cli",
+    "target_agent": "claude-worker@sonnet",
+    "is_default": true,
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "claude-worker-haiku",
+    "mode": "cli",
+    "target_agent": "claude-worker@haiku",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "claude-review-opus",
+    "mode": "cli",
+    "target_agent": "claude-review@opus",
+    "is_default": true,
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "claude-review-sonnet",
+    "mode": "cli",
+    "target_agent": "claude-review@sonnet",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "claude-review-haiku",
+    "mode": "cli",
+    "target_agent": "claude-review@haiku",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  }
+]

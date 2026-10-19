@@ -1,0 +1,307 @@
+{
+  "lockfileVersion": 1,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "datacore-platform-workspace",
+      "dependencies": {
+        "@datacore/lifecycle-vocabulary": "workspace:*",
+        "@datacore/memory-tools": "workspace:*",
+        "@datacore/observability": "workspace:*",
+        "@datacore/operator-diagnostics": "workspace:*",
+        "@datacore/platform-contracts": "workspace:*",
+        "@datacore/runtime-contracts": "workspace:*",
+        "@datacore/worker-runtime": "workspace:*",
+        "@datacore/workspace-tooling": "workspace:*",
+      },
+      "devDependencies": {
+        "bun-types": "^1.1.0",
+        "typescript": "^5.4.0",
+      },
+    },
+    "clients/vscode-extension": {
+      "name": "datacore-vscode-client",
+      "version": "0.0.1",
+      "dependencies": {
+        "@datacore/runtime-contracts": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/node": "^20.0.0",
+        "@types/vscode": "^1.85.0",
+        "typescript": "^5.4.0",
+      },
+    },
+    "deploy/host-worker-bridge": {
+      "name": "@datacore/host-worker-bridge",
+      "dependencies": {
+        "@datacore/lifecycle-vocabulary": "workspace:*",
+        "@datacore/platform-contracts": "workspace:*",
+        "@datacore/runtime-contracts": "workspace:*",
+        "@datacore/worker-runtime": "workspace:*",
+        "@datacore/workspace-tooling": "workspace:*",
+      },
+    },
+    "packages/lifecycle-vocabulary": {
+      "name": "@datacore/lifecycle-vocabulary",
+      "version": "0.0.0",
+      "devDependencies": {
+        "bun-types": "^1.1.0",
+      },
+    },
+    "packages/memory-tools": {
+      "name": "@datacore/memory-tools",
+      "version": "0.0.0",
+      "dependencies": {
+        "@datacore/lifecycle-vocabulary": "workspace:*",
+        "@datacore/runtime-contracts": "workspace:*",
+        "@datacore/workspace-tooling": "workspace:*",
+      },
+      "devDependencies": {
+        "bun-types": "^1.1.0",
+      },
+    },
+    "packages/observability": {
+      "name": "@datacore/observability",
+      "version": "0.0.0",
+      "dependencies": {
+        "@datacore/lifecycle-vocabulary": "workspace:*",
+        "@datacore/platform-contracts": "workspace:*",
+        "@datacore/runtime-contracts": "workspace:*",
+        "@datacore/worker-runtime": "workspace:*",
+        "@datacore/workspace-tooling": "workspace:*",
+      },
+      "devDependencies": {
+        "bun-types": "^1.1.0",
+      },
+    },
+    "packages/operator-diagnostics": {
+      "name": "@datacore/operator-diagnostics",
+      "version": "0.0.0",
+      "dependencies": {
+        "@datacore/platform-contracts": "workspace:*",
+        "@datacore/runtime-contracts": "workspace:*",
+        "@datacore/workspace-tooling": "workspace:*",
+      },
+      "devDependencies": {
+        "bun-types": "^1.1.0",
+      },
+    },
+    "packages/platform-contracts": {
+      "name": "@datacore/platform-contracts",
+      "version": "0.0.0",
+      "devDependencies": {
+        "bun-types": "^1.1.0",
+      },
+    },
+    "packages/platform-test-support": {
+      "name": "@datacore/platform-test-support",
+      "version": "0.0.0",
+      "dependencies": {
+        "@datacore/lifecycle-vocabulary": "workspace:*",
+        "@datacore/platform-contracts": "workspace:*",
+        "@datacore/runtime-contracts": "workspace:*",
+      },
+      "devDependencies": {
+        "bun-types": "^1.1.0",
+      },
+    },
+    "packages/runtime-client": {
+      "name": "@datacore/runtime-client",
+      "version": "0.0.0",
+      "dependencies": {
+        "@datacore/lifecycle-vocabulary": "workspace:*",
+        "@datacore/runtime-contracts": "workspace:*",
+      },
+      "devDependencies": {
+        "@datacore/platform-test-support": "workspace:*",
+        "bun-types": "^1.1.0",
+      },
+    },
+    "packages/runtime-contracts": {
+      "name": "@datacore/runtime-contracts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@datacore/lifecycle-vocabulary": "workspace:*",
+        "@datacore/platform-contracts": "workspace:*",
+        "ajv": "^8.17.1",
+      },
+      "devDependencies": {
+        "bun-types": "^1.1.0",
+      },
+    },
+    "packages/script-boundary-guards": {
+      "name": "@datacore/script-boundary-guards",
+      "version": "0.0.0",
+      "dependencies": {
+        "@datacore/platform-test-support": "workspace:*",
+        "@datacore/runtime-contracts": "workspace:*",
+      },
+      "devDependencies": {
+        "bun-types": "^1.1.0",
+      },
+    },
+    "packages/worker-runtime": {
+      "name": "@datacore/worker-runtime",
+      "version": "0.0.0",
+      "dependencies": {
+        "@datacore/lifecycle-vocabulary": "workspace:*",
+        "@datacore/runtime-contracts": "workspace:*",
+        "@datacore/workspace-tooling": "workspace:*",
+      },
+      "devDependencies": {
+        "bun-types": "^1.1.0",
+      },
+    },
+    "packages/workspace-tooling": {
+      "name": "@datacore/workspace-tooling",
+      "version": "0.0.0",
+      "dependencies": {
+        "@datacore/lifecycle-vocabulary": "workspace:*",
+      },
+      "devDependencies": {
+        "bun-types": "^1.1.0",
+      },
+    },
+    "services/coordinator": {
+      "name": "datacore-coordinator",
+      "version": "0.1.77",
+      "dependencies": {
+        "@datacore/lifecycle-vocabulary": "workspace:*",
+        "@datacore/platform-contracts": "workspace:*",
+        "@datacore/runtime-client": "workspace:*",
+        "@datacore/runtime-contracts": "workspace:*",
+        "@datacore/workspace-tooling": "workspace:*",
+      },
+      "devDependencies": {
+        "@datacore/platform-test-support": "workspace:*",
+        "bun-types": "^1.1.0",
+        "typescript": "^5.4.0",
+      },
+    },
+    "services/gateway": {
+      "name": "datacore-gateway",
+      "version": "0.1.77",
+      "dependencies": {
+        "@datacore/lifecycle-vocabulary": "workspace:*",
+        "@datacore/runtime-client": "workspace:*",
+        "@datacore/runtime-contracts": "workspace:*",
+        "@datacore/workspace-tooling": "workspace:*",
+      },
+      "devDependencies": {
+        "@datacore/platform-test-support": "workspace:*",
+        "bun-types": "^1.1.0",
+        "typescript": "^5.4.0",
+      },
+    },
+    "services/runtime": {
+      "name": "datacore-runtime",
+      "version": "0.1.77",
+      "dependencies": {
+        "@datacore/lifecycle-vocabulary": "workspace:*",
+        "@datacore/platform-contracts": "workspace:*",
+        "@datacore/runtime-contracts": "workspace:*",
+        "@datacore/workspace-tooling": "workspace:*",
+        "ajv": "^8.17.1",
+        "pg": "^8.16.0",
+        "uuid": "^11.1.0",
+      },
+      "devDependencies": {
+        "@datacore/platform-test-support": "workspace:*",
+        "@types/pg": "^8.15.1",
+        "bun-types": "^1.1.0",
+        "typescript": "^5.4.0",
+        "yaml": "^2.5.1",
+      },
+    },
+  },
+  "overrides": {
+    "@types/node": "20.19.43",
+  },
+  "packages": {
+    "@datacore/host-worker-bridge": ["@datacore/host-worker-bridge@workspace:deploy/host-worker-bridge"],
+
+    "@datacore/lifecycle-vocabulary": ["@datacore/lifecycle-vocabulary@workspace:packages/lifecycle-vocabulary"],
+
+    "@datacore/memory-tools": ["@datacore/memory-tools@workspace:packages/memory-tools"],
+
+    "@datacore/observability": ["@datacore/observability@workspace:packages/observability"],
+
+    "@datacore/operator-diagnostics": ["@datacore/operator-diagnostics@workspace:packages/operator-diagnostics"],
+
+    "@datacore/platform-contracts": ["@datacore/platform-contracts@workspace:packages/platform-contracts"],
+
+    "@datacore/platform-test-support": ["@datacore/platform-test-support@workspace:packages/platform-test-support"],
+
+    "@datacore/runtime-client": ["@datacore/runtime-client@workspace:packages/runtime-client"],
+
+    "@datacore/runtime-contracts": ["@datacore/runtime-contracts@workspace:packages/runtime-contracts"],
+
+    "@datacore/script-boundary-guards": ["@datacore/script-boundary-guards@workspace:packages/script-boundary-guards"],
+
+    "@datacore/worker-runtime": ["@datacore/worker-runtime@workspace:packages/worker-runtime"],
+
+    "@datacore/workspace-tooling": ["@datacore/workspace-tooling@workspace:packages/workspace-tooling"],
+
+    "@types/node": ["@types/node@20.19.43", "", { "dependencies": { "undici-types": "~6.21.0" } }, "sha512-6oYBAi5ikg4Pl+kGsoYtawUMBT2zZMCvPNF7pVLnHZfd1zf38DRiWn/gT01RYCdUqkv7Fhr+C9ot4/tb+2sVvA=="],
+
+    "@types/pg": ["@types/pg@8.20.0", "", { "dependencies": { "@types/node": "*", "pg-protocol": "*", "pg-types": "^2.2.0" } }, "sha512-bEPFOaMAHTEP1EzpvHTbmwR8UsFyHSKsRisLIHVMXnpNefSbGA1bD6CVy+qKjGSqmZqNqBDV2azOBo8TgkcVow=="],
+
+    "@types/vscode": ["@types/vscode@1.125.0", "", {}, "sha512-0icm/ZQAaism87P0ekHqi4/Ju9du+Tm0RUW+y7vqRsxY2cY0FNRX1nAnaW7nT6npPt2tfHiheZ55Zm9UhqonFA=="],
+
+    "ajv": ["ajv@8.20.0", "", { "dependencies": { "fast-deep-equal": "^3.1.3", "fast-uri": "^3.0.1", "json-schema-traverse": "^1.0.0", "require-from-string": "^2.0.2" } }, "sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA=="],
+
+    "bun-types": ["bun-types@1.3.13", "", { "dependencies": { "@types/node": "*" } }, "sha512-QXKeHLlOLqQX9LgYaHJfzdBaV21T63HhFJnvuRCcjZiaUDpbs5ED1MgxbMra71CsryN/1dAoXuJJJwIv/2drVA=="],
+
+    "datacore-coordinator": ["datacore-coordinator@workspace:services/coordinator"],
+
+    "datacore-gateway": ["datacore-gateway@workspace:services/gateway"],
+
+    "datacore-runtime": ["datacore-runtime@workspace:services/runtime"],
+
+    "datacore-vscode-client": ["datacore-vscode-client@workspace:clients/vscode-extension"],
+
+    "fast-deep-equal": ["fast-deep-equal@3.1.3", "", {}, "sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q=="],
+
+    "fast-uri": ["fast-uri@3.1.0", "", {}, "sha512-iPeeDKJSWf4IEOasVVrknXpaBV0IApz/gp7S2bb7Z4Lljbl2MGJRqInZiUrQwV16cpzw/D3S5j5Julj/gT52AA=="],
+
+    "json-schema-traverse": ["json-schema-traverse@1.0.0", "", {}, "sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug=="],
+
+    "pg": ["pg@8.20.0", "", { "dependencies": { "pg-connection-string": "^2.12.0", "pg-pool": "^3.13.0", "pg-protocol": "^1.13.0", "pg-types": "2.2.0", "pgpass": "1.0.5" }, "optionalDependencies": { "pg-cloudflare": "^1.3.0" }, "peerDependencies": { "pg-native": ">=3.0.1" }, "optionalPeers": ["pg-native"] }, "sha512-ldhMxz2r8fl/6QkXnBD3CR9/xg694oT6DZQ2s6c/RI28OjtSOpxnPrUCGOBJ46RCUxcWdx3p6kw/xnDHjKvaRA=="],
+
+    "pg-cloudflare": ["pg-cloudflare@1.3.0", "", {}, "sha512-6lswVVSztmHiRtD6I8hw4qP/nDm1EJbKMRhf3HCYaqud7frGysPv7FYJ5noZQdhQtN2xJnimfMtvQq21pdbzyQ=="],
+
+    "pg-connection-string": ["pg-connection-string@2.12.0", "", {}, "sha512-U7qg+bpswf3Cs5xLzRqbXbQl85ng0mfSV/J0nnA31MCLgvEaAo7CIhmeyrmJpOr7o+zm0rXK+hNnT5l9RHkCkQ=="],
+
+    "pg-int8": ["pg-int8@1.0.1", "", {}, "sha512-WCtabS6t3c8SkpDBUlb1kjOs7l66xsGdKpIPZsg4wR+B3+u9UAum2odSsF9tnvxg80h4ZxLWMy4pRjOsFIqQpw=="],
+
+    "pg-pool": ["pg-pool@3.13.0", "", { "peerDependencies": { "pg": ">=8.0" } }, "sha512-gB+R+Xud1gLFuRD/QgOIgGOBE2KCQPaPwkzBBGC9oG69pHTkhQeIuejVIk3/cnDyX39av2AxomQiyPT13WKHQA=="],
+
+    "pg-protocol": ["pg-protocol@1.13.0", "", {}, "sha512-zzdvXfS6v89r6v7OcFCHfHlyG/wvry1ALxZo4LqgUoy7W9xhBDMaqOuMiF3qEV45VqsN6rdlcehHrfDtlCPc8w=="],
+
+    "pg-types": ["pg-types@2.2.0", "", { "dependencies": { "pg-int8": "1.0.1", "postgres-array": "~2.0.0", "postgres-bytea": "~1.0.0", "postgres-date": "~1.0.4", "postgres-interval": "^1.1.0" } }, "sha512-qTAAlrEsl8s4OiEQY69wDvcMIdQN6wdz5ojQiOy6YRMuynxenON0O5oCpJI6lshc6scgAY8qvJ2On/p+CXY0GA=="],
+
+    "pgpass": ["pgpass@1.0.5", "", { "dependencies": { "split2": "^4.1.0" } }, "sha512-FdW9r/jQZhSeohs1Z3sI1yxFQNFvMcnmfuj4WBMUTxOrAyLMaTcE1aAMBiTlbMNaXvBCQuVi0R7hd8udDSP7ug=="],
+
+    "postgres-array": ["postgres-array@2.0.0", "", {}, "sha512-VpZrUqU5A69eQyW2c5CA1jtLecCsN2U/bD6VilrFDWq5+5UIEVO7nazS3TEcHf1zuPYO/sqGvUvW62g86RXZuA=="],
+
+    "postgres-bytea": ["postgres-bytea@1.0.1", "", {}, "sha512-5+5HqXnsZPE65IJZSMkZtURARZelel2oXUEO8rH83VS/hxH5vv1uHquPg5wZs8yMAfdv971IU+kcPUczi7NVBQ=="],
+
+    "postgres-date": ["postgres-date@1.0.7", "", {}, "sha512-suDmjLVQg78nMK2UZ454hAG+OAW+HQPZ6n++TNDUX+L0+uUlLywnoxJKDou51Zm+zTCjrCl0Nq6J9C5hP9vK/Q=="],
+
+    "postgres-interval": ["postgres-interval@1.2.0", "", { "dependencies": { "xtend": "^4.0.0" } }, "sha512-9ZhXKM/rw350N1ovuWHbGxnGh/SNJ4cnxHiM0rxE4VN41wsg8P8zWn9hv/buK00RP4WvlOyr/RBDiptyxVbkZQ=="],
+
+    "require-from-string": ["require-from-string@2.0.2", "", {}, "sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw=="],
+
+    "split2": ["split2@4.2.0", "", {}, "sha512-UcjcJOWknrNkF6PLX83qcHM6KHgVKNkV62Y8a5uYDVv9ydGQVwAHMKqHdJje1VTWpljG0WYpCDhrCdAOYH4TWg=="],
+
+    "typescript": ["typescript@5.9.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw=="],
+
+    "undici-types": ["undici-types@6.21.0", "", {}, "sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ=="],
+
+    "uuid": ["uuid@11.1.1", "", { "bin": { "uuid": "dist/esm/bin/uuid" } }, "sha512-vIYxrBCC/N/K+Js3qSN88go7kIfNPssr/hHCesKCQNAjmgvYS2oqr69kIufEG+O4+PfezOH4EbIeHCfFov8ZgQ=="],
+
+    "xtend": ["xtend@4.0.2", "", {}, "sha512-LKYU1iAXJXUgAXn9URjiu+MWhyUXHsvfp7mcuYm9dSUKK0/CjtrUwFAxD82/mCWbtLsGjFIad0wIsod4zrTAEQ=="],
+
+    "yaml": ["yaml@2.8.4", "", { "bin": { "yaml": "bin.mjs" } }, "sha512-ml/JPOj9fOQK8RNnWojA67GbZ0ApXAUlN2UQclwv2eVgTgn7O9gg9o7paZWKMp4g0H3nTLtS9LVzhkpOFIKzog=="],
+  }
+}

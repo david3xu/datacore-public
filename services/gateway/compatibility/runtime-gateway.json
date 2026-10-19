@@ -1,0 +1,17 @@
+{
+  "rows": [
+    {
+      "runtime": "0.1.14",
+      "coordinator": "n/a",
+      "gateway": "0.0.0",
+      "identity_contract": "ADR 0008",
+      "audit_contract": "ADR 0009",
+      "topology_contract": "Runtime + Gateway",
+      "status": "supported",
+      "notes": "Validated locally and in root CI against the in-tree Runtime 0.1.14 line. GET /api/v1/auth/resolve shipped in externally tagged v0.1.3 (2026-04-29). The 0.1.10-0.1.14 window is externally tagged as of 2026-05-31.",
+      "runtime_ref": "main",
+      "runtime_tag": "v0.1.14",
+      "runtime_repository": "david3xu/datacore-platform"
+    }
+  ]
+}

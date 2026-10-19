@@ -1,0 +1,18 @@
+{
+  "name": "@datacore/script-boundary-guards",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@datacore/platform-test-support": "workspace:*",
+    "@datacore/runtime-contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "bun-types": "^1.1.0"
+  },
+  "exports": {},
+  "license": "MIT"
+}

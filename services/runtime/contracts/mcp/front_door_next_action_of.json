@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/front_door_next_action_of.json",
+  "title": "MCP tool: front_door_next_action_of",
+  "name": "front_door_next_action_of",
+  "description": "Front-door read model that explains the next valid actor and action for one Runtime task.",
+  "input_schema": {
+    "type": "object",
+    "required": ["task_id"],
+    "properties": {
+      "project": { "type": "string", "minLength": 1 },
+      "task_id": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "allowed_actions",
+      "current_assigned_to",
+      "disallowed_actions",
+      "front_door_action",
+      "lifecycle_readiness",
+      "phase",
+      "project",
+      "recommended_next_action",
+      "recommended_next_actor",
+      "status",
+      "summary",
+      "task_id",
+      "wake_readiness",
+      "workflow_failure_summary"
+    ],
+    "properties": {
+      "allowed_actions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["action", "reason"],
+          "properties": {
+            "action": { "type": "string", "minLength": 1 },
+            "reason": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "current_assigned_to": {
+        "type": ["string", "null"]
+      },
+      "disallowed_actions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["action", "reason"],
+          "properties": {
+            "action": { "type": "string", "minLength": 1 },
+            "reason": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "front_door_action": {
+        "type": "string",
+        "const": "front_door_next_action_of"
+      },
+      "lifecycle_readiness": { "type": "object" },
+      "phase": { "type": ["string", "null"] },
+      "project": { "type": "string", "minLength": 1 },
+      "recommended_next_action": {
+        "type": "object",
+        "required": ["action", "reason"],
+        "properties": {
+          "action": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      },
+      "recommended_next_actor": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "agent_id": { "type": "string", "minLength": 1 },
+          "kind": {
+            "type": "string",
+            "enum": ["front_door", "none", "reviewer", "worker"]
+          }
+        },
+        "additionalProperties": false
+      },
+      "status": { "type": "string", "minLength": 1 },
+      "summary": { "type": "string", "minLength": 1 },
+      "task_id": { "type": "string", "minLength": 1 },
+      "wake_readiness": { "type": "object" },
+      "workflow_failure_summary": {
+        "type": ["object", "null"],
+        "required": ["category", "code", "detail", "next_step", "owner", "summary"],
+        "properties": {
+          "category": { "type": "string", "minLength": 1 },
+          "code": { "type": "string", "minLength": 1 },
+          "detail": { "type": "string", "minLength": 1 },
+          "next_step": { "type": "string", "minLength": 1 },
+          "owner": { "type": "string", "minLength": 1 },
+          "source_event_type": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  }
+}

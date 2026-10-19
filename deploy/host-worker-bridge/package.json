@@ -1,0 +1,17 @@
+{
+  "name": "@datacore/host-worker-bridge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@datacore/lifecycle-vocabulary": "workspace:*",
+    "@datacore/platform-contracts": "workspace:*",
+    "@datacore/runtime-contracts": "workspace:*",
+    "@datacore/worker-runtime": "workspace:*",
+    "@datacore/workspace-tooling": "workspace:*"
+  },
+  "license": "MIT"
+}

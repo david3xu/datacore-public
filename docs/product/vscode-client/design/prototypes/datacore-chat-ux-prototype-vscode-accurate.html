@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Datacore VS Code Chat — implementation-honest prototype</title>
+<style>
+  :root{
+    --bg-editor:#1e1e1e; --bg-side:#252526; --bg-activity:#333333; --bg-input:#3c3c3c;
+    --bg-card:#2b2d2e; --border:#1b1b1b; --border-soft:#333333;
+    --fg:#cccccc; --fg-dim:#8a8a8a; --fg-faint:#6b6b6b;
+    --btn:#0e639c; --btn-hover:#1177bb; --focus:#0a84d4;
+    --green:#89d185; --amber:#cca700; --red:#f14c4c; --blue:#75beff; --purple:#b180d7;
+    --statusbar:#0a6cbf; --statusbar-warn:#bf8803; --statusbar-err:#a1260d;
+    --cat-chrome:#6b6b6b; --cat-webview:#3794ff; --cat-api:#73c991;
+    --notif-bg:#252526; --notif-border:#454545;
+    --font:"Segoe UI",-apple-system,system-ui,sans-serif; --mono:"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0e0e10;color:var(--fg);font-family:var(--font);font-size:13px}
+  body{display:flex;flex-direction:column}
+
+  /* scaffolding */
+  .scaffold{background:#0b0b0d;border-bottom:1px solid #000;padding:9px 14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .scaffold .title{font-weight:600;color:#fff;font-size:12px}
+  .scaffold .tag{color:#7a7a7a;font-size:11px}
+  .seg{display:flex;gap:4px;flex-wrap:wrap}
+  .seg button{background:#1c1c20;color:#c9c9c9;border:1px solid #2a2a2f;border-radius:6px;padding:5px 10px;font-size:11px;cursor:pointer;font-family:var(--font)}
+  .seg button:hover{background:#26262c}
+  .seg button.active{background:var(--focus);border-color:var(--focus);color:#fff}
+  .seg .toggle.active{background:#5a3fb0;border-color:#5a3fb0}
+  .keylegend{margin-left:auto;display:flex;gap:13px;font-size:10.5px;align-items:center}
+  .keylegend span{color:#9a9a9a}
+  .swatch{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:middle}
+  .sw-chrome{background:transparent;border:1.5px dashed var(--cat-chrome)}
+  .sw-webview{background:transparent;border:1.5px solid var(--cat-webview)}
+  .sw-api{background:transparent;border:1.5px solid var(--cat-api)}
+
+  /* region annotation system */
+  .ann{position:relative}
+  .ann::before{content:attr(data-ann);position:absolute;z-index:20;font-size:9px;font-weight:600;letter-spacing:.3px;padding:1px 6px;border-radius:0 0 5px 0;top:0;left:0;color:#0c0c0c;white-space:nowrap;pointer-events:none}
+  .ann.chrome{outline:1.5px dashed var(--cat-chrome);outline-offset:-1.5px}
+  .ann.chrome::before{background:var(--cat-chrome);color:#111}
+  .ann.webview{outline:1.5px solid var(--cat-webview);outline-offset:-1.5px}
+  .ann.webview::before{background:var(--cat-webview);color:#001}
+  .ann.api{outline:1.5px solid var(--cat-api);outline-offset:-1.5px}
+  .ann.api::before{background:var(--cat-api);color:#012}
+  .ann.api.r::before{left:auto;right:0;border-radius:0 0 0 5px}
+
+  /* IDE grid */
+  .ide{flex:1;min-height:0;display:grid;grid-template-columns:48px 372px 1fr;grid-template-rows:1fr 23px;grid-template-areas:"act side editor" "status status status";background:var(--bg-editor)}
+  .activity{grid-area:act;background:var(--bg-activity);display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:14px}
+  .activity .ico{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#8b8b8b;border-left:2px solid transparent;font-size:19px;position:relative}
+  .activity .ico.sel{color:#fff;border-left-color:#fff}
+  .badge-num{position:absolute;top:5px;right:4px;min-width:15px;height:15px;border-radius:8px;background:#3794ff;color:#fff;font-size:9px;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 3px}
+  .badge-num.on{display:flex}
+
+  /* side panel = the webview */
+  .side{grid-area:side;background:var(--bg-side);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+  .side-head{height:35px;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 16px;border-bottom:1px solid var(--border)}
+  .side-head .h{font-size:11px;letter-spacing:.8px;color:#bbbbbb;text-transform:uppercase;font-weight:600}
+  .side-head .tools{display:flex;gap:1px}
+  .side-head .tools span{width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:#9a9a9a;border-radius:5px;cursor:pointer;font-size:14px;font-family:var(--mono)}
+  .side-head .tools span:hover{background:#ffffff14;color:#fff}
+
+  .panelbody{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+  .transcript{flex:1;overflow-y:auto;padding:18px 12px 10px;display:flex;flex-direction:column;gap:10px}
+  .transcript::-webkit-scrollbar{width:10px}.transcript::-webkit-scrollbar-thumb{background:#424242;border-radius:5px}
+  .msg{border-left:2px solid var(--border-soft);padding:2px 0 2px 10px}
+  .msg .who{font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--fg-faint);margin-bottom:3px}
+  .msg .body{white-space:pre-wrap;line-height:1.5;color:#d4d4d4}
+  .msg.user{border-left-color:var(--focus)} .msg.user .body{color:#fff}
+  .msg.ctx{border-left-color:var(--purple)} .msg.rt{border-left-color:var(--blue)} .msg.req{border-left-color:var(--green)}
+  .msg .mono{font-family:var(--mono);font-size:11.5px;color:#b9b9b9}
+
+  .workzone{padding:0 12px}
+  .workcard{margin:4px 0 10px;background:var(--bg-card);border:1px solid var(--border-soft);border-left:3px solid var(--blue);border-radius:7px;overflow:hidden;display:none}
+  .workcard.show{display:block}
+  .wc-row{display:flex;align-items:center;gap:8px;padding:9px 11px}
+  .wc-dot{width:9px;height:9px;border-radius:50%;background:var(--blue);flex:none}
+  .wc-spin{display:inline-block;animation:spin 1.4s linear infinite;color:var(--blue);font-size:13px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .wc-main{flex:1;min-width:0}
+  .wc-title{font-weight:600;color:#e6e6e6;font-size:12.5px}
+  .wc-sub{color:var(--fg-dim);font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wc-sub .mono{font-family:var(--mono)}
+  .wc-caret{color:#9a9a9a;cursor:pointer;font-size:11px;user-select:none;padding:2px 5px;border-radius:4px}
+  .wc-caret:hover{background:#ffffff14}
+  .wc-actions{display:flex;gap:6px;padding:0 11px 11px;flex-wrap:wrap}
+  .wc-actions.hide{display:none}
+  .abtn{font-size:11.5px;padding:5px 11px;border-radius:5px;border:1px solid #3a3a3a;background:#333538;color:#d8d8d8;cursor:pointer;font-family:var(--font)}
+  .abtn:hover{background:#3c3f43}
+  .abtn.primary{background:var(--btn);border-color:var(--btn);color:#fff} .abtn.primary:hover{background:var(--btn-hover)}
+  .abtn.ghost{background:transparent}
+  .gate{font-size:9.5px;color:var(--amber);margin-left:2px;border:1px dashed #5a4321;border-radius:4px;padding:1px 5px}
+  .wc-detail{border-top:1px solid var(--border-soft);padding:10px 11px;display:none;background:#27292a}
+  .wc-detail.show{display:block}
+  .wc-detail .drow{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:11.5px}
+  .wc-detail .k{color:var(--fg-dim)}.wc-detail .v{color:#d4d4d4;text-align:right}
+  .wc-detail .v.mono{font-family:var(--mono)}
+  .ondemand{font-size:9.5px;color:var(--fg-faint);margin-top:8px;font-style:italic}
+  .workcard.s-running{border-left-color:var(--blue)}
+  .workcard.s-blocked{border-left-color:var(--amber)} .s-blocked .wc-dot{background:var(--amber)}
+  .workcard.s-approval{border-left-color:var(--purple)} .s-approval .wc-dot{background:var(--purple)}
+  .workcard.s-done{border-left-color:var(--green)} .s-done .wc-dot{background:var(--green)}
+  .workcard.s-created{border-left-color:var(--fg-dim)} .s-created .wc-dot{background:var(--fg-dim)}
+
+  .composer{border-top:1px solid var(--border);padding:10px 12px 12px;background:var(--bg-side)}
+  .chips{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+  .chip{font-size:10.5px;color:#bdbdbd;background:#2f3133;border:1px solid #3a3a3a;border-radius:999px;padding:3px 9px}
+  .inputwrap{background:var(--bg-input);border:1px solid #3a3a3a;border-radius:6px;padding:8px 10px}
+  .inputwrap:focus-within{border-color:var(--focus)}
+  .inputwrap textarea{width:100%;background:transparent;border:0;color:#e0e0e0;resize:none;outline:none;font-family:var(--font);font-size:12.5px;line-height:1.4;min-height:30px}
+  .inputrow{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+  .inputrow .hint{color:var(--fg-faint);font-size:10px}
+  .send{background:var(--btn);color:#fff;border:0;border-radius:5px;padding:5px 13px;font-size:12px;cursor:pointer}
+
+  /* editor placeholder */
+  .editor{grid-area:editor;background:var(--bg-editor);position:relative;overflow:hidden}
+  .tabs{height:35px;background:#252526;display:flex;align-items:center;border-bottom:1px solid var(--border)}
+  .tab{height:35px;display:flex;align-items:center;gap:8px;padding:0 14px;background:#1e1e1e;color:#cfcfcf;font-size:12px;border-right:1px solid var(--border)}
+  .codelines{padding:26px 18px 14px;opacity:.28;user-select:none}
+  .cl{height:12px;margin:7px 0;border-radius:3px;background:#3a3a3a}
+
+  /* real status bar */
+  .statusbar{grid-area:status;background:var(--statusbar);color:#fff;display:flex;align-items:center;font-size:11.5px;padding:0;gap:0}
+  .sb-item{display:flex;align-items:center;gap:5px;padding:0 9px;height:23px;white-space:nowrap}
+  .sb-left{display:flex}.sb-right{margin-left:auto;display:flex;opacity:.92}
+  .sb-dc{cursor:pointer}
+  .sb-dc:hover{background:#ffffff26}
+  .sb-dc.warn{background:var(--statusbar-warn)}
+  .sb-dc.err{background:var(--statusbar-err)}
+  .cspin{display:inline-block;animation:spin 1.4s linear infinite}
+
+  /* real notification (VS Code message) */
+  .toastwrap{position:absolute;right:14px;bottom:12px;width:340px;z-index:30;display:none}
+  .toastwrap.show{display:block;animation:slidein .2s ease-out}
+  @keyframes slidein{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .notif{background:var(--notif-bg);border:1px solid var(--notif-border);border-radius:5px;box-shadow:0 4px 18px #00000070}
+  .notif .n-row{display:flex;gap:9px;padding:11px 12px 6px}
+  .notif .n-ico{font-size:15px;line-height:1.2;flex:none}
+  .notif .n-ico.warn{color:var(--amber)} .notif .n-ico.info{color:var(--blue)}
+  .notif .n-msg{font-size:12px;color:#dcdcdc;line-height:1.45}
+  .notif .n-msg .mono{font-family:var(--mono)}
+  .notif .n-actions{display:flex;justify-content:flex-end;gap:1px;padding:2px 8px 8px}
+  .notif .n-btn{font-size:11.5px;color:#dcdcdc;background:transparent;border:0;padding:6px 12px;cursor:pointer;border-radius:4px}
+  .notif .n-btn:hover{background:#ffffff14}
+  .notif .n-btn.primary{color:#4daafc}
+
+  /* implementation notes */
+  .impl{background:#0b0b0d;border-top:1px solid #000;padding:10px 14px;font-size:11px;color:#9a9a9a;display:flex;flex-direction:column;gap:5px}
+  .impl b{color:#cfcfcf}
+  .impl code{font-family:var(--mono);font-size:10.5px;background:#1c1c20;border:1px solid #2a2a2f;border-radius:4px;padding:1px 5px;color:#bcd}
+  .impl .ihead{color:#fff;font-weight:600;font-size:11.5px;margin-bottom:2px}
+  .impl .row{display:flex;gap:8px;align-items:baseline}
+  .impl .lbl{flex:none;width:128px}
+  .impl .lbl .swatch{margin-right:4px}
+</style>
+</head>
+<body>
+<div class="scaffold">
+  <span class="title">Datacore VS Code Chat — implementation-honest prototype</span>
+  <span class="tag">what your extension renders vs what VS Code renders</span>
+  <div class="seg" id="states">
+    <button data-s="idle" class="active">Idle</button>
+    <button data-s="created">Created</button>
+    <button data-s="running">Running</button>
+    <button data-s="blocked">Blocked</button>
+    <button data-s="approval">Needs approval</button>
+    <button data-s="done">Done</button>
+  </div>
+  <div class="seg"><button id="expandBtn" class="toggle">Expand card (drill-down)</button></div>
+  <div class="keylegend">
+    <span><span class="swatch sw-webview"></span>your webview (full HTML)</span>
+    <span><span class="swatch sw-api"></span>real API, limited styling</span>
+    <span><span class="swatch sw-chrome"></span>VS Code chrome (not your code)</span>
+  </div>
+</div>
+
+<div class="ide">
+  <!-- activity bar: VS Code chrome; the badge is a real view API -->
+  <div class="activity ann chrome" data-ann="VS Code chrome">
+    <div class="ico">⧉</div><div class="ico">⌕</div><div class="ico">⎇</div>
+    <div class="ico sel" title="Datacore">◆<span class="badge-num" id="badge">1</span></div>
+    <div class="ico">⚙</div>
+  </div>
+
+  <!-- side panel: this whole body is YOUR webview -->
+  <div class="side">
+    <!-- header tools are real view/title actions (icon-only codicons) -->
+    <div class="side-head">
+      <span class="h">Datacore Chat</span>
+      <span class="tools ann api r" data-ann="view/title actions" title="contributes.menus -> view/title">
+        <span title="New chat $(add)">＋</span><span title="History $(history)">⟲</span><span title="More $(ellipsis)">⋯</span>
+      </span>
+    </div>
+
+    <div class="panelbody ann webview" data-ann="your webview · full HTML/CSS (theme via --vscode-* tokens)">
+      <div class="transcript" id="transcript">
+        <div class="msg user"><div class="who">You</div><div class="body">Add input validation to the checkout form and run the tests.</div></div>
+        <div class="msg ctx"><div class="who">Datacore · context</div><div class="body">Included: workspace (<span class="mono">datacore-platform</span>), active file (<span class="mono">checkout.ts</span>), selection (40–58).</div></div>
+        <div class="msg rt"><div class="who">Datacore · runtime</div><div class="body">Runtime ready. No chat-response contract in this version, so I recorded your request as Runtime work instead of inventing an answer.</div></div>
+        <div class="msg req"><div class="who">Datacore · request</div><div class="body">Recorded as task <span class="mono">DC-128</span> (event <span class="mono">019efc…</span>). Live state below.</div></div>
+        <div class="msg rt" id="idleNote"><div class="who">Datacore · runtime</div><div class="body">No active task right now. Anything Datacore creates will appear as a card here.</div></div>
+      </div>
+      <div class="workzone">
+        <div class="workcard" id="workcard">
+          <div class="wc-row">
+            <span id="wcMark"><span class="wc-dot" id="wcDot"></span></span>
+            <div class="wc-main"><div class="wc-title" id="wcTitle">Task DC-128</div><div class="wc-sub" id="wcSub">—</div></div>
+            <span class="wc-caret" id="wcCaret">Details ▸</span>
+          </div>
+          <div class="wc-actions" id="wcActions"></div>
+          <div class="wc-detail" id="wcDetail">
+            <div class="drow"><span class="k">Lifecycle</span><span class="v">in&nbsp;progress · implementation</span></div>
+            <div class="drow"><span class="k">Assignee</span><span class="v mono">codex-worker-02</span></div>
+            <div class="drow"><span class="k">Lease</span><span class="v mono">codex-worker-02 · expires 4m</span></div>
+            <div class="drow"><span class="k">Changed</span><span class="v mono">checkout.ts, cart.ts, schema.ts</span></div>
+            <div class="ondemand">Lifecycle, worker, evidence load on demand — never shown by default.</div>
+          </div>
+        </div>
+      </div>
+      <div class="composer">
+        <div class="chips"><span class="chip">checkout.ts</span><span class="chip">selection 40–58</span><span class="chip">memory: available</span></div>
+        <div class="inputwrap"><textarea placeholder="Ask Datacore…">   </textarea>
+          <div class="inputrow"><span class="hint">Enter to send</span><button class="send">Ask Datacore</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- editor: chrome (context only) -->
+  <div class="editor ann chrome" data-ann="VS Code chrome (editor — context only)">
+    <div class="tabs"><div class="tab">checkout.ts ×</div></div>
+    <div class="codelines">
+      <div class="cl" style="width:38%"></div><div class="cl" style="width:62%"></div><div class="cl" style="width:54%"></div>
+      <div class="cl" style="width:71%"></div><div class="cl" style="width:33%"></div><div class="cl" style="width:58%"></div>
+      <div class="cl" style="width:64%"></div><div class="cl" style="width:46%"></div>
+    </div>
+    <!-- real VS Code notification (you supply message + button labels only) -->
+    <div class="toastwrap ann api" data-ann="window.showWarningMessage()" id="toast">
+      <div class="notif">
+        <div class="n-row"><span class="n-ico warn" id="nIco">⚠</span>
+          <span class="n-msg">Datacore: task <span class="mono">DC-128</span> changed 3 files and is waiting for approval before applying anything.</span></div>
+        <div class="n-actions">
+          <button class="n-btn primary" onclick="setScenario('approval')">Review changes</button>
+          <button class="n-btn" id="nLater">Later</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- real status bar: you add ONE item (codicon + text + tooltip + command) -->
+  <div class="statusbar">
+    <div class="sb-left">
+      <div class="sb-item">⎇ main</div>
+      <div class="sb-item sb-dc ann api" data-ann="StatusBarItem" id="sbDc" title="window.createStatusBarItem(); .text supports $(codicon) and $(sync~spin)">
+        <span id="sbText">◆ Datacore: connected</span>
+      </div>
+    </div>
+    <div class="sb-right"><div class="sb-item">TypeScript</div><div class="sb-item">Ln 49, Col 12</div></div>
+  </div>
+</div>
+
+<!-- implementation map (scaffolding) -->
+<div class="impl">
+  <div class="ihead">How each region maps to the VS Code extension API</div>
+  <div class="row"><span class="lbl"><span class="swatch sw-webview"></span>Panel body</span><span><b>WebviewView</b> — <code>webview.html</code>, <code>postMessage</code>; full HTML/CSS, theme with <code>var(--vscode-*)</code>. This is where the chat, work card, and drill-down live, and the only surface you fully control.</span></div>
+  <div class="row"><span class="lbl"><span class="swatch sw-api"></span>Header icons</span><span><b>view/title actions</b> — <code>contributes.menus["view/title"]</code> + a command with an <code>icon: "$(add)"</code>; icon-only codicons, tooltip, command. No arbitrary HTML.</span></div>
+  <div class="row"><span class="lbl"><span class="swatch sw-api"></span>Status bar item</span><span><b>StatusBarItem</b> — <code>window.createStatusBarItem()</code>; <code>.text</code> = codicon + text (e.g. <code>$(sync~spin)</code> for running, <code>$(warning)</code> + warning background for approval); <code>.tooltip</code>, <code>.command</code>. Color limited to normal / warning / error.</span></div>
+  <div class="row"><span class="lbl"><span class="swatch sw-api"></span>Notification</span><span><b>window.showWarningMessage</b>(message, "Review changes", "Later") — VS Code renders it; you supply only text + button labels. Use sparingly, for decisions/failures.</span></div>
+  <div class="row"><span class="lbl"><span class="swatch sw-api"></span>Activity badge</span><span><b>view.badge</b> = { value, tooltip } — a number/dot on the activity-bar icon; signals attention when the panel is closed.</span></div>
+  <div class="row"><span class="lbl"><span class="swatch sw-chrome"></span>Everything else</span><span>Activity bar, editor, tabs, the status-bar background, window chrome — <b>rendered by VS Code</b>. An extension never draws these; shown here only for proportion.</span></div>
+</div>
+<script>
+  const E = {
+    card:document.getElementById('workcard'), mark:document.getElementById('wcMark'),
+    title:document.getElementById('wcTitle'), sub:document.getElementById('wcSub'),
+    actions:document.getElementById('wcActions'), detail:document.getElementById('wcDetail'),
+    caret:document.getElementById('wcCaret'), expandBtn:document.getElementById('expandBtn'),
+    idleNote:document.getElementById('idleNote'), sbDc:document.getElementById('sbDc'),
+    sbText:document.getElementById('sbText'), toast:document.getElementById('toast'),
+    badge:document.getElementById('badge'),
+  };
+  const GATE='<span class="gate" title="Governed action — gated on the Phase 5 permission contract">Phase&nbsp;5</span>';
+  const DOT='<span class="wc-dot"></span>', SPIN='<span class="wc-spin">⟳</span>';
+  let cur='idle', expanded=false;
+
+  const SC={
+    idle:    {card:false, sb:'◆ Datacore: connected', sbCls:'', toast:false, idleNote:true, badge:false},
+    created: {card:true, cls:'s-created', run:false, title:'Task DC-128', sub:'Queued · waiting for a worker',
+              actions:'<button class="abtn ghost">Cancel request</button>', sb:'◴ Datacore: DC-128 · queued', sbCls:'', toast:false, badge:false},
+    running: {card:true, cls:'s-running', run:true, title:'Task DC-128 · running', sub:'Worker running · editing checkout.ts +2',
+              actions:'<button class="abtn">Open changed files</button><button class="abtn ghost">Pause '+GATE+'</button>',
+              sbSpin:true, sbWord:'Datacore: DC-128 · editing 3 files', sbCls:'', toast:false, badge:false},
+    blocked: {card:true, cls:'s-blocked', run:false, title:'Task DC-128 · blocked', sub:'Waiting on review evidence',
+              actions:'<button class="abtn">Why is it blocked?</button><button class="abtn ghost">Retry '+GATE+'</button>',
+              sb:'⚠ Datacore: DC-128 · blocked', sbCls:'warn', toast:false, badge:true},
+    approval:{card:true, cls:'s-approval', run:false, title:'Task DC-128 · needs your approval', sub:'3 files changed · 2 tests passed · nothing applied yet',
+              actions:'<button class="abtn primary">Review changes</button><button class="abtn">Approve '+GATE+'</button><button class="abtn ghost">Reject '+GATE+'</button>',
+              sb:'⚠ Datacore: DC-128 · needs approval', sbCls:'warn', toast:true, badge:true},
+    done:    {card:true, cls:'s-done', run:false, title:'Task DC-128 · done', sub:'3 files changed · 2 tests passed · applied',
+              actions:'<button class="abtn">View diff</button><button class="abtn ghost">Open task</button>',
+              sb:'✓ Datacore: DC-128 · done', sbCls:'', toast:false, badge:false},
+  };
+
+  function render(){
+    const s=SC[cur];
+    E.card.className='workcard'+(s.card?' show '+(s.cls||''):'');
+    if(s.card){
+      E.mark.innerHTML = s.run ? SPIN : DOT;
+      E.title.textContent=s.title; E.sub.textContent=s.sub||'';
+      E.actions.innerHTML=s.actions||''; E.actions.className='wc-actions'+(s.actions?'':' hide');
+    }
+    E.detail.className='wc-detail'+(expanded&&s.card?' show':'');
+    E.caret.textContent=expanded?'Hide details ▾':'Details ▸';
+    E.expandBtn.className='toggle'+(expanded?' active':'');
+    // real status bar item: codicon glyph + text; spinner for running; warning bg otherwise
+    E.sbText.innerHTML = s.sbSpin ? '<span class="cspin">⟳</span> '+s.sbWord : s.sb;
+    E.sbDc.className='sb-item sb-dc ann api'+(s.sbCls?' '+s.sbCls:'');
+    E.badge.className='badge-num'+(s.badge?' on':'');
+    E.toast.className='toastwrap ann api'+(s.toast?' show':'');
+    E.idleNote.style.display=s.idleNote?'':'none';
+  }
+  function setScenario(n){ cur=n; document.querySelectorAll('#states button').forEach(b=>b.classList.toggle('active',b.dataset.s===n)); render(); }
+  function toggleExpand(){ expanded=!expanded; render(); }
+
+  document.querySelectorAll('#states button').forEach(b=>b.addEventListener('click',()=>setScenario(b.dataset.s)));
+  E.expandBtn.addEventListener('click',toggleExpand);
+  E.caret.addEventListener('click',toggleExpand);
+  E.sbDc.addEventListener('click',()=>{ if(cur!=='idle'){ expanded=true; render(); E.card.scrollIntoView({behavior:'smooth',block:'nearest'}); }});
+  document.getElementById('nLater').addEventListener('click',()=>{ E.toast.className='toastwrap ann api'; });
+
+  setScenario('idle');
+</script>
+</body>
+</html>

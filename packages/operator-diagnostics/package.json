@@ -1,0 +1,39 @@
+{
+  "name": "@datacore/operator-diagnostics",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@datacore/platform-contracts": "workspace:*",
+    "@datacore/runtime-contracts": "workspace:*",
+    "@datacore/workspace-tooling": "workspace:*"
+  },
+  "devDependencies": {
+    "bun-types": "^1.1.0"
+  },
+  "exports": {
+    "./product-doctor": "./product-doctor.ts",
+    "./mcp-launcher-probe": "./mcp-launcher-probe.ts",
+    "./product-health": "./product-health.ts",
+    "./product-health-guards": "./product-health-guards.ts",
+    "./doc-guards": "./doc-guards.ts",
+    "./phd-notion-sync": "./phd-notion-sync.ts",
+    "./operator-http": "./operator-http.ts",
+    "./platform-live-inventory": "./platform-live-inventory.ts",
+    "./claude-desktop-config": "./claude-desktop-config.ts",
+    "./bootstrap-platform": "./bootstrap-platform.ts",
+    "./basic-local-entry": "./basic-local-entry.ts",
+    "./ready1-disable-live-preflight": "./ready1-disable-live-preflight.ts",
+    "./ready1-live-snapshot": "./ready1-live-snapshot.ts",
+    "./ready1-observation": "./ready1-observation.ts",
+    "./coordinator-cutover-report": "./coordinator-cutover-report.ts",
+    "./cutover-audit-bundle": "./cutover-audit-bundle.ts",
+    "./legacy-fallback-log": "./legacy-fallback-log.ts",
+    "./agent-trace-bundle": "./agent-trace-bundle.ts"
+  },
+  "license": "MIT"
+}

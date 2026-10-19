@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["bun-types"],
+    "allowJs": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  },
+  "files": [
+    "index.ts",
+    "coordinator.ts",
+    "coordinator-contracts.ts",
+    "config.ts",
+    "errors.ts",
+    "gateway.ts",
+    "gateway-contracts.ts"
+  ]
+}

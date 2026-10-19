@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/send_to_review.json",
+  "title": "MCP tool: send_to_review",
+  "name": "send_to_review",
+  "description": "Thin front-door wrapper that records a Runtime task_action_request with action=review and returns current team state.",
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "source",
+      "task_id"
+    ],
+    "properties": {
+      "content": {
+        "type": "string",
+        "minLength": 1
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "requested_reviewer": {
+        "type": "string",
+        "minLength": 1
+      },
+      "response_mode": {
+        "type": "string",
+        "enum": ["full", "compact"],
+        "description": "Optional response projection for task_team_state. Defaults to full."
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "task_id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "action_request",
+      "front_door_action",
+      "task_team_state"
+    ],
+    "properties": {
+      "action_request": {
+        "type": "object"
+      },
+      "front_door_action": {
+        "type": "string",
+        "const": "send_to_review"
+      },
+      "task_team_state": {
+        "type": "object"
+      }
+    },
+    "additionalProperties": false
+  }
+}

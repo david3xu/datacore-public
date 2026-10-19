@@ -1,0 +1,27 @@
+{
+  "_comment_format": "Workflow templates the front-door agent can list and instantiate. See ADR 0017.",
+  "_comment_required_fields": "Each template requires id, version, summary.",
+  "_comment_optional_fields": "task_type, default_assigned_to, task_id_prefix, prompt are optional.",
+  "_comment_unset_behaviour": "When DATACORE_WORKFLOW_TEMPLATES_PATH is unset, the Runtime exposes an empty template set.",
+  "_comment_no_hardcoded_values": "Use generic placeholders below; replace with your project's real workflow shapes.",
+  "templates": [
+    {
+      "id": "smoke-test-dispatch-loop",
+      "version": "v1",
+      "summary": "End-to-end dispatch-loop smoke test",
+      "task_type": "verification",
+      "default_assigned_to": "<your-front-door-agent>",
+      "task_id_prefix": "<YOUR-PROJECT>-SMOKE",
+      "prompt": "Run the canonical smoke test: inventory live state, scope a trivial dispatch task, monitor the dispatch loop, close with a verdict."
+    },
+    {
+      "id": "audit-hardcoded-values",
+      "version": "v1",
+      "summary": "Audit recently-touched code for hardcoded vendor or environment values",
+      "task_type": "audit",
+      "default_assigned_to": "<your-front-door-agent>",
+      "task_id_prefix": "<YOUR-PROJECT>-AUDIT",
+      "prompt": "Walk recently-modified production code; flag any pinned project name, port, vendor identifier, or environment-specific path that should come from env or config."
+    }
+  ]
+}

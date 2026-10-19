@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/http/dispatch-intent-claim-response.json",
+  "title": "HTTP response: dispatch intent claim",
+  "description": "spawn_attempted_at is null until the bridge records an attempt. It exists so a future re-claim path can refuse when a spawn was already attempted rather than assume the first one failed.",
+  "type": "object",
+  "required": [
+    "claimant_agent_id",
+    "claimed_at",
+    "expires_at",
+    "intent_id",
+    "project",
+    "spawn_attempted_at"
+  ],
+  "properties": {
+    "claimant_agent_id": { "type": "string", "minLength": 1 },
+    "claimed_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "intent_id": { "type": "string", "minLength": 1 },
+    "project": { "type": "string", "minLength": 1 },
+    "spawn_attempted_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,88 @@
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;padding:0}
+body{font-family:var(--vscode-font-family);font-size:13px;color:var(--vscode-foreground);background:transparent;display:flex;flex-direction:column;overflow:hidden}
+body.vscode-dark{--dc-bubble:#2b2d2e;--dc-hover:#ffffff14;--dc-border:#ffffff14;--dc-active:#ffffff1f}
+body.vscode-light{--dc-bubble:#ececec;--dc-hover:#0000000d;--dc-border:#0000001a;--dc-active:#00000017}
+body.vscode-high-contrast{--dc-bubble:transparent;--dc-hover:#ffffff22;--dc-border:#ffffff44;--dc-active:#ffffff33}
+
+.fill{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.icon-btn{background:transparent;border:0;color:var(--vscode-descriptionForeground);border-radius:5px;cursor:pointer;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-family:var(--vscode-editor-font-family,monospace);font-size:14px;flex:none}
+.icon-btn:hover{background:var(--dc-hover);color:var(--vscode-foreground)}
+.icon-btn.active{background:var(--dc-active);color:var(--vscode-foreground)}
+.icon-btn.sm{width:22px;height:22px;font-size:12px}
+.sep{width:1px;height:16px;background:var(--vscode-panel-border,var(--dc-border));flex:none;margin:0 2px}
+.add{color:var(--vscode-charts-green,#89d185)}
+.del{color:var(--vscode-charts-red,#f14c4c)}
+.mono{font-family:var(--vscode-editor-font-family,"SF Mono",Menlo,monospace);font-size:11.5px;color:var(--vscode-descriptionForeground)}
+
+/* ---- SESSIONS header + list (used in both compact and expanded) ---- */
+.sess-head{height:38px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 14px;border-bottom:1px solid var(--vscode-panel-border,var(--dc-border))}
+.sess-title{font-size:11px;letter-spacing:.7px;text-transform:uppercase;font-weight:700}
+.sess-tools{display:flex;gap:1px;flex:none}
+.sess-list{flex:1;min-height:0;overflow-y:auto;padding:10px 8px}
+.sess-list::-webkit-scrollbar{width:10px}
+.sess-list::-webkit-scrollbar-thumb{background:var(--vscode-scrollbarSlider-background,#80808055);border-radius:5px}
+.sess-item{display:flex;gap:10px;align-items:flex-start;padding:8px 8px;border-radius:6px;cursor:pointer}
+.sess-item:hover{background:var(--dc-hover)}
+.sess-item.active{background:var(--dc-hover)}
+.sess-ico{flex:none;color:var(--vscode-charts-blue,#75beff);font-size:14px;margin-top:1px}
+.sess-main{min-width:0;flex:1}
+.sess-name{font-size:13px;overflow-wrap:break-word}
+.sess-sub{font-size:11px;color:var(--vscode-descriptionForeground);margin-top:2px;overflow-wrap:break-word}
+
+/* ---- shared composer + footer ---- */
+.bottom{flex:none}
+.tip{margin:0 12px 10px;background:var(--dc-bubble);border-radius:8px;padding:11px 13px;font-size:12px;line-height:1.5;color:var(--vscode-descriptionForeground)}
+.tip b{color:var(--vscode-foreground)}
+.composer{margin:0 12px}
+.inputwrap{border:1px solid var(--vscode-input-border,var(--dc-border));background:var(--vscode-input-background);border-radius:8px 8px 0 0;padding:9px 11px}
+.inputwrap textarea{width:100%;background:transparent;border:0;color:var(--vscode-input-foreground,var(--vscode-foreground));resize:none;outline:none;font-family:inherit;font-size:12.5px;line-height:1.45;min-height:34px}
+.inputwrap textarea::placeholder{color:var(--vscode-input-placeholderForeground,var(--vscode-descriptionForeground))}
+.composer-bar{display:flex;align-items:center;gap:6px;border:1px solid var(--vscode-input-border,var(--dc-border));border-top:0;background:var(--vscode-input-background);border-radius:0 0 8px 8px;padding:5px 8px}
+.mode{font-size:12px;color:var(--vscode-foreground);padding:2px 7px;border-radius:5px;cursor:pointer;flex:none}
+.mode:hover{background:var(--dc-hover)}
+.model{font-size:12px;color:var(--vscode-descriptionForeground);padding:2px 5px;border-radius:5px;cursor:pointer;flex:none}
+.composer-bar .send{margin-left:auto;background:transparent;border:0;color:var(--vscode-descriptionForeground);cursor:pointer;font-size:15px;width:28px;height:28px;border-radius:5px;flex:none}
+.composer-bar .send:hover{background:var(--dc-hover);color:var(--vscode-foreground)}
+.foot{flex:none;display:flex;align-items:center;gap:16px;padding:8px 12px 10px;font-size:11px;color:var(--vscode-descriptionForeground)}
+.foot span{display:flex;align-items:center;gap:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.composer-pad{margin-top:10px}
+
+/* ============ EXPANDED: wide two columns (editor panel) ============ */
+.ex-head{height:38px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 14px;border-bottom:1px solid var(--vscode-panel-border,var(--dc-border))}
+.ex-title{font-size:11px;letter-spacing:.7px;text-transform:uppercase;font-weight:700}
+.ex-split{flex:1;min-height:0;display:flex}
+.ex-left{width:264px;flex:none;border-right:1px solid var(--vscode-panel-border,var(--dc-border));display:flex;flex-direction:column;min-height:0}
+.ex-left .sess-head{border-bottom:1px solid var(--vscode-panel-border,var(--dc-border))}
+.ex-right{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+
+/* conversation (right column / and compact-less) */
+.transcript{flex:1;min-height:0;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:16px}
+.transcript::-webkit-scrollbar{width:10px}
+.transcript::-webkit-scrollbar-thumb{background:var(--vscode-scrollbarSlider-background,#80808055);border-radius:5px}
+.row{display:flex}
+.row.user{justify-content:flex-end}
+.bubble{background:var(--dc-bubble);border-radius:14px;padding:8px 13px;max-width:80%;overflow-wrap:break-word;word-break:break-word;line-height:1.45}
+.row.asst{gap:10px;align-items:flex-start}
+.avatar{width:26px;height:26px;border-radius:50%;background:var(--dc-bubble);display:flex;align-items:center;justify-content:center;flex:none;color:var(--vscode-charts-blue,#75beff);font-size:13px}
+.asst-main{flex:1;min-width:0;max-width:760px}
+.asst-name{font-weight:700;font-size:13px;margin-bottom:4px}
+.asst-body{line-height:1.5;overflow-wrap:break-word;word-break:break-word}
+.asst-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.meta{font-size:11px;color:var(--vscode-descriptionForeground)}
+.changes{margin:0 18px;border:1px solid var(--vscode-panel-border,var(--dc-border));border-radius:8px;overflow:hidden;flex:none}
+.changes-head{display:flex;align-items:center;justify-content:space-between;padding:8px 11px}
+.ch-toggle{font-size:12px}
+.apply{background:var(--vscode-button-background);color:var(--vscode-button-foreground);border:0;border-radius:5px;padding:4px 12px;font-size:12px;cursor:pointer}
+.apply:hover{background:var(--vscode-button-hoverBackground)}
+.changes-file{display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-top:1px solid var(--vscode-panel-border,var(--dc-border));font-size:12px}
+.cf-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cf-dir{color:var(--vscode-descriptionForeground);margin-left:6px}
+.cf-stat{flex:none;margin-left:10px;white-space:nowrap}
+.ex-right .composer{margin:10px 18px 0}
+
+/* responsive: if the editor panel is narrow, stack the columns */
+@media (max-width: 620px){
+  .ex-split{flex-direction:column}
+  .ex-left{width:auto;flex:none;max-height:40%;border-right:0;border-bottom:1px solid var(--vscode-panel-border,var(--dc-border))}
+}

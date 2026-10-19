@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  launchd user-agent definition for the Datacore Local Edition daily database
+  backup with restore verification.
+
+  Written after the 2026-08-09 concurrent-writer incident. The newest backup on
+  the host at that point was eight weeks old, `archive_mode` was `off`, and the
+  two backups that did exist were named `prevm` and `predeploy` — the signature of
+  a manual habit rather than a schedule. Recovery succeeded with zero data loss,
+  but only because the WAL happened to be intact.
+
+  NOT AUTOMATICALLY INSTALLED. This template is deliberately left uninstalled so a
+  scheduled job cannot fire against a database someone is still recovering or
+  working on. Install it consciously, see the steps below.
+
+  This runs backup-datacore-db.sh, the HOT database backup. It does not run
+  backup-datacore-local.sh, which stops the whole stack and leaves it stopped and
+  is therefore not safe to schedule.
+
+  RunAtLoad is false on purpose: loading the agent should not immediately dump.
+  StartCalendarInterval fires at 03:00 local. Adjust if that collides with other
+  scheduled work.
+
+  Install:
+    1. Replace {{BUNDLE_DIR}} with the absolute path to your install
+       (e.g. /Users/you/Applications/datacore-local/current)
+    2. Replace {{HOME_DIR}} with your $HOME
+    3. Replace {{LOG_DIR}} with the absolute log directory path
+    4. Copy to ~/Library/LaunchAgents/com.datacore.db-backup.plist
+    5. launchctl load -w ~/Library/LaunchAgents/com.datacore.db-backup.plist
+
+  Verify it works before trusting it:
+    launchctl start com.datacore.db-backup
+    tail -f {{LOG_DIR}}/db-backup.err.log
+
+  A run that exits 4 means the dump was taken but did NOT restore cleanly. Treat
+  that as an incident, not a warning: the artifact is retained for inspection and
+  the previous verified backup is still your fallback.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.datacore.db-backup</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-c</string>
+    <string>exec {{BUNDLE_DIR}}/backup-datacore-db.sh</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>DATACORE_LOCAL_BUNDLE_DIR</key>
+    <string>{{BUNDLE_DIR}}</string>
+    <key>HOME</key>
+    <string>{{HOME_DIR}}</string>
+    <key>PATH</key>
+    <string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+  </dict>
+
+  <key>WorkingDirectory</key>
+  <string>{{BUNDLE_DIR}}</string>
+
+  <key>RunAtLoad</key>
+  <false/>
+
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>3</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+
+  <key>StandardOutPath</key>
+  <string>{{LOG_DIR}}/db-backup.out.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>{{LOG_DIR}}/db-backup.err.log</string>
+</dict>
+</plist>

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/event-schemas/bridge_edge.json",
+  "title": "Bridge graph edge event",
+  "description": "Graph-growth event describing a cross-graph edge between document and code entities.",
+  "allOf": [
+    { "$ref": "./_envelope.json" },
+    {
+      "type": "object",
+      "properties": {
+        "type": { "const": "bridge_edge" },
+        "context": {
+          "type": "object",
+          "required": ["from_node_id", "from_node_kind", "relation", "to_node_id", "to_node_kind"],
+          "properties": {
+            "from_node_id": { "type": "string", "minLength": 1 },
+            "from_node_kind": { "type": "string", "minLength": 1 },
+            "relation": { "type": "string", "minLength": 1 },
+            "to_node_id": { "type": "string", "minLength": 1 },
+            "to_node_kind": { "type": "string", "minLength": 1 },
+            "tombstone": { "type": "boolean" },
+            "metadata": { "type": "object", "additionalProperties": true }
+          },
+          "additionalProperties": true
+        }
+      },
+      "required": ["type", "context"]
+    }
+  ]
+}

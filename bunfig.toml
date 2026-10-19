@@ -1,0 +1,5 @@
+[test]
+# Remove environment variables that point at a live deployment before any
+# test module loads, so a developer shell aimed at a hosted Runtime cannot turn
+# a test run into production traffic. See the file for the opt-out.
+preload = ["./packages/platform-test-support/src/isolate-live-environment.ts"]

@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/request_task_action.json",
+  "title": "MCP tool: request_task_action",
+  "name": "request_task_action",
+  "description": "Record an explicit front-door lifecycle action request against an existing task.",
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "action",
+      "source",
+      "task_id"
+    ],
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "continue",
+          "delegate",
+          "review",
+          "rework"
+        ]
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "requested_assigned_to": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "task_id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "accepted_action",
+      "current_status",
+      "event",
+      "task_id"
+    ],
+    "properties": {
+      "accepted_action": {
+        "type": "string",
+        "enum": [
+          "continue",
+          "delegate",
+          "review",
+          "rework"
+        ]
+      },
+      "current_assigned_to": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "current_status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "assigned",
+          "in_progress",
+          "completed",
+          "blocked",
+          "failed",
+          "rework"
+        ]
+      },
+      "event": {
+        "type": "object",
+        "required": [
+          "event_id",
+          "timestamp",
+          "project",
+          "source",
+          "type",
+          "content"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "project": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "const": "task_action_request"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1
+          },
+          "context": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "requested_assigned_to": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "task_id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "additionalProperties": false
+  }
+}

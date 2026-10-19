@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/http/executor-capability-projection-publish-request.json",
+  "title": "HTTP request: publish executor capability projection",
+  "description": "Coordinator publishes its executor capability projection to Runtime. Table transport per ADR 0026, superseding the filesystem transport in ADR 0021 section 2. This schema gates the envelope and the contract version only. Deep validation of the projection body remains the responsibility of the existing Runtime shape validator at src/features/front-door/executor-capability-projection-shape.ts, so the nested shape is not restated here and does not drift from contracts/coordinator/executor-capability-projection.json.",
+  "type": "object",
+  "required": ["projection"],
+  "properties": {
+    "projection": {
+      "type": "object",
+      "required": ["contract", "generated_at", "source", "capabilities"],
+      "properties": {
+        "contract": {
+          "type": "string",
+          "const": "executor_capability_projection_v1"
+        },
+        "generated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source": {
+          "type": "object"
+        },
+        "capabilities": {
+          "type": "array"
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

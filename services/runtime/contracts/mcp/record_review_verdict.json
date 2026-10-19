@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/record_review_verdict.json",
+  "title": "MCP tool: record_review_verdict",
+  "name": "record_review_verdict",
+  "description": "Record an explicit Runtime-owned verdict for a review-phase task.",
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "content",
+      "source",
+      "task_id",
+      "verdict"
+    ],
+    "properties": {
+      "content": {
+        "type": "string",
+        "minLength": 1
+      },
+      "evidence": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "task_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "verdict": {
+        "type": "string",
+        "enum": [
+          "approved",
+          "rework_requested",
+          "escalated"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "accepted_verdict",
+      "current_status",
+      "event",
+      "review_for",
+      "task_id"
+    ],
+    "properties": {
+      "accepted_verdict": {
+        "type": "string",
+        "enum": [
+          "approved",
+          "rework_requested",
+          "escalated"
+        ]
+      },
+      "current_status": {
+        "type": "string",
+        "enum": [
+          "created",
+          "assigned",
+          "in_progress",
+          "completed",
+          "blocked",
+          "failed",
+          "rework"
+        ]
+      },
+      "event": {
+        "type": "object",
+        "required": [
+          "event_id",
+          "timestamp",
+          "project",
+          "source",
+          "type",
+          "content"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "project": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "const": "task_review_verdict"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1
+          },
+          "context": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "review_for": {
+        "type": "string",
+        "minLength": 1
+      },
+      "task_id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "additionalProperties": false
+  }
+}

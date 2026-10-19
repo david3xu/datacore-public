@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/http/worker-fleet-state-publish-request.json",
+  "title": "HTTP request: publish worker fleet state",
+  "description": "The host worker bridge publishes worker registry, presence, or project-to-workspace mapping to Runtime. Table transport per ADR 0028 (coupling C5), replacing the Key Vault secret mounts that could not carry presence: a mounted secret is fixed for the life of a revision while presence is rewritten every ten seconds. This schema gates the envelope and the contract version only. Deep validation of the payload remains the responsibility of the existing shape normalizers in src/features/workers/sources.ts, so the nested shape is not restated here and cannot drift from them.",
+  "type": "object",
+  "required": ["state"],
+  "properties": {
+    "state": {
+      "type": "object",
+      "required": ["contract", "generated_at", "kind"],
+      "properties": {
+        "contract": {
+          "type": "string",
+          "const": "worker_fleet_state_v1"
+        },
+        "generated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["presence", "project_workspaces", "registry"]
+        },
+        "workers": {
+          "type": "array"
+        },
+        "entries": {
+          "type": "array"
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

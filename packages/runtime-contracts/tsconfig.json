@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": [
+      "bun-types"
+    ],
+    "allowJs": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  },
+  "files": [
+    "index.ts",
+    "json.ts",
+    "executor-capability-projection.ts",
+    "role-skills.ts",
+    "runtime-client-contracts.ts",
+    "runtime-http-paths.ts",
+    "runtime-mcp.ts",
+    "event-preconditions.ts",
+    "event-normalization.ts",
+    "event-schemas.ts",
+    "schema-validation.ts",
+    "schema-assets.ts",
+    "worker-fleet-state.ts"
+  ]
+}

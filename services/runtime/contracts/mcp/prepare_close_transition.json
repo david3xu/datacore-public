@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/prepare_close_transition.json",
+  "title": "MCP tool: prepare_close_transition",
+  "name": "prepare_close_transition",
+  "description": "Front-door helper that assesses whether a task is ready to close and reports exact missing close requirements without auto-closing in the first slice.",
+  "input_schema": {
+    "type": "object",
+    "required": ["task_id"],
+    "properties": {
+      "project": { "type": "string", "minLength": 1 },
+      "task_id": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "front_door_action",
+      "close_ready_reason",
+      "close_transition_state",
+      "missing_close_requirements",
+      "project",
+      "ready_for_close",
+      "recommended_next_action",
+      "task_id",
+      "workflow_failure_summary"
+    ],
+    "properties": {
+      "front_door_action": {
+        "type": "string",
+        "const": "prepare_close_transition"
+      },
+      "close_ready_reason": { "type": "string", "minLength": 1 },
+      "close_transition_state": {
+        "type": "string",
+        "enum": ["ready", "blocked", "completed"]
+      },
+      "missing_close_requirements": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      },
+      "project": { "type": "string", "minLength": 1 },
+      "ready_for_close": { "type": "boolean" },
+      "recommended_next_action": {
+        "type": ["object", "null"],
+        "required": ["action", "reason"],
+        "properties": {
+          "action": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      },
+      "task_id": { "type": "string", "minLength": 1 },
+      "workflow_failure_summary": {
+        "type": ["object", "null"],
+        "required": ["category", "code", "detail", "next_step", "owner", "summary"],
+        "properties": {
+          "category": { "type": "string", "minLength": 1 },
+          "code": { "type": "string", "minLength": 1 },
+          "detail": { "type": "string", "minLength": 1 },
+          "next_step": { "type": "string", "minLength": 1 },
+          "owner": { "type": "string", "minLength": 1 },
+          "source_event_type": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  }
+}

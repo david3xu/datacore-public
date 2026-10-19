@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/http/dispatch-intent-claim-request.json",
+  "title": "HTTP request: claim a dispatch intent",
+  "description": "Taken by the host worker bridge before spawning a worker (ADR 0027). The claimant is the authenticated identity and is not sent in the body. Claims are never reassigned, so a conflict answers 409 rather than transferring ownership.",
+  "type": "object",
+  "required": ["intent_id", "project"],
+  "properties": {
+    "intent_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lease_seconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3600
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,19 @@
+{
+  "_comment_format": "Dispatch filter rules narrow Coordinator's candidate task list before claim. See ADR 0016.",
+  "_comment_fields": "Supported fields: project, status, assigned_to, task_type, task_id.",
+  "_comment_operators": "Supported operators: equals, not_equals, is_one_of, is_not_one_of.",
+  "_comment_semantics": "Rules are joined by AND. A task passes only when every rule matches.",
+  "_comment_unset_behaviour": "When DATACORE_DISPATCH_FILTER_PATH is unset, no filter is applied.",
+  "rules": [
+    {
+      "field": "project",
+      "operator": "equals",
+      "value": "<your-project>"
+    },
+    {
+      "field": "task_type",
+      "operator": "is_one_of",
+      "value": ["codex_dispatch", "copilot_dispatch"]
+    }
+  ]
+}

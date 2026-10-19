@@ -1,0 +1,27 @@
+{
+  "name": "@datacore/observability",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@datacore/lifecycle-vocabulary": "workspace:*",
+    "@datacore/platform-contracts": "workspace:*",
+    "@datacore/runtime-contracts": "workspace:*",
+    "@datacore/worker-runtime": "workspace:*",
+    "@datacore/workspace-tooling": "workspace:*"
+  },
+  "devDependencies": {
+    "bun-types": "^1.1.0"
+  },
+  "exports": {
+    "./litellm-cost-middleware": "./litellm-cost-middleware.ts",
+    "./generate-litellm-config": "./generate-litellm-config.ts",
+    "./implementation-pipeline": "./implementation-pipeline.ts",
+    "./dashboard-graph-contract": "./dashboard-graph-contract.ts"
+  },
+  "license": "MIT"
+}

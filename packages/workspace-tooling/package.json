@@ -1,0 +1,33 @@
+{
+  "name": "@datacore/workspace-tooling",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@datacore/lifecycle-vocabulary": "workspace:*"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "bun-types": "^1.1.0"
+  },
+  "exports": {
+    ".": "./index.ts",
+    "./cli-args": "./cli-args.ts",
+    "./env-file": "./env-file.ts",
+    "./loopback": "./loopback.ts",
+    "./paths": "./paths.ts",
+    "./json": "./json.ts",
+    "./project-workspaces": "./project-workspaces.ts",
+    "./http-readiness": "./http-readiness.ts",
+    "./error-message": "./error-message.ts",
+    "./time": "./time.ts",
+    "./structured-log": "./structured-log.ts",
+    "./secret-redaction": "./secret-redaction.ts",
+    "./resolve-binary": "./resolve-binary.ts",
+    "./mcp-stdio-http-proxy": "./mcp-stdio-http-proxy.ts"
+  },
+  "license": "MIT"
+}

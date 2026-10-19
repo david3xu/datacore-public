@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/prepare_review_flow.json",
+  "title": "MCP tool: prepare_review_flow",
+  "name": "prepare_review_flow",
+  "description": "The supported front-door review transition. Checks Runtime readiness, reuses existing review context, and starts review only when allowed. Front-door callers should use this instead of send_to_review, which is not in the front_door tool bundle.",
+  "input_schema": {
+    "type": "object",
+    "required": ["source", "task_id"],
+    "properties": {
+      "project": { "type": "string", "minLength": 1 },
+      "requested_reviewer": { "type": "string", "minLength": 1 },
+      "source": { "type": "string", "minLength": 1 },
+      "task_id": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "action_taken",
+      "front_door_action",
+      "project",
+      "ready_for_review",
+      "recommended_next_action",
+      "review_handoff",
+      "task_id",
+      "workflow_failure_summary"
+    ],
+    "properties": {
+      "action_taken": {
+        "type": "string",
+        "enum": ["none", "reuse_existing_review_context", "send_to_review"]
+      },
+      "front_door_action": {
+        "type": "string",
+        "const": "prepare_review_flow"
+      },
+      "project": { "type": "string", "minLength": 1 },
+      "ready_for_review": { "type": "boolean" },
+      "recommended_next_action": {
+        "type": ["object", "null"],
+        "required": ["action", "reason"],
+        "properties": {
+          "action": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      },
+      "review_handoff": {
+        "type": ["object", "null"]
+      },
+      "task_id": { "type": "string", "minLength": 1 },
+      "workflow_failure_summary": {
+        "type": ["object", "null"],
+        "required": ["category", "code", "detail", "next_step", "owner", "summary"],
+        "properties": {
+          "category": { "type": "string", "minLength": 1 },
+          "code": { "type": "string", "minLength": 1 },
+          "detail": { "type": "string", "minLength": 1 },
+          "next_step": { "type": "string", "minLength": 1 },
+          "owner": { "type": "string", "minLength": 1 },
+          "source_event_type": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  }
+}

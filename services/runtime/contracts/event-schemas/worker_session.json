@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/event-schemas/worker_session.json",
+  "title": "Worker Session Event Input",
+  "type": "object",
+  "required": ["source", "type", "content", "context"],
+  "properties": {
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "const": "worker_session"
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1
+    },
+    "context": {
+      "type": "object",
+      "required": [
+        "external_session_id",
+        "last_used_at",
+        "opened_at",
+        "resume_supported",
+        "state",
+        "tool"
+      ],
+      "properties": {
+        "auth_mode": {
+          "type": "string",
+          "enum": ["agent_token", "legacy_shared_key"]
+        },
+        "authenticated_agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "closed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "external_session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "forwarded_agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "last_resumed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "last_used_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "opened_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "resume_supported": {
+          "type": "boolean"
+        },
+        "state": {
+          "type": "string",
+          "enum": ["active", "closed", "stale"]
+        },
+        "eviction_reason": {
+          "type": "string",
+          "enum": ["stale-retention"]
+        },
+        "evicted_session_event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tool": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

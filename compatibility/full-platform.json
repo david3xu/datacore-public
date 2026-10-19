@@ -1,0 +1,17 @@
+{
+  "rows": [
+    {
+      "runtime": "0.1.14",
+      "coordinator": "0.0.0",
+      "gateway": "0.0.0",
+      "identity_contract": "ADR 0008",
+      "audit_contract": "ADR 0009",
+      "topology_contract": "Full platform",
+      "status": "unsupported",
+      "notes": "Executable proof exists via scripts/full-platform-proof.sh, and root CI proves the imported services/* tuple via .github/workflows/full-platform-compatibility.yml. Promotion to supported waits on DCP-PL4-6 seven-day Coordinator soak evidence.",
+      "runtime_ref": "main",
+      "runtime_tag": "v0.1.14",
+      "runtime_repository": "david3xu/datacore-platform"
+    }
+  ]
+}

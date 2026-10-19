@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/get_project_graph_history.json",
+  "title": "MCP tool: get_project_graph_history",
+  "name": "get_project_graph_history",
+  "description": "Read Runtime project graph event history for replay, with explicit graph-family filtering, timestamp bounds, and bounded offset continuation semantics.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project": { "type": "string", "minLength": 1 },
+      "limit": { "type": "integer", "minimum": 1, "maximum": 100 },
+      "offset": { "type": "integer", "minimum": 0 },
+      "since": { "type": "string", "format": "date-time" },
+      "until": { "type": "string", "format": "date-time" },
+      "source": { "type": "string", "minLength": 1 },
+      "type": {
+        "type": "string",
+        "enum": ["project_register", "doc_node", "doc_edge", "code_node", "code_edge", "bridge_edge"]
+      }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["front_door_action", "project", "count", "events", "history_limit", "replay_offset", "next_offset", "has_more", "possibly_truncated"],
+    "properties": {
+      "front_door_action": { "type": "string", "const": "get_project_graph_history" },
+      "project": { "type": "string", "minLength": 1 },
+      "count": { "type": "integer", "minimum": 0 },
+      "history_limit": { "type": "integer", "minimum": 1 },
+      "replay_offset": { "type": "integer", "minimum": 0 },
+      "next_offset": { "type": ["integer", "null"], "minimum": 0 },
+      "has_more": { "type": "boolean" },
+      "possibly_truncated": { "type": "boolean" },
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["event_id", "timestamp", "project", "source", "type", "content"],
+          "properties": {
+            "event_id": { "type": "string", "format": "uuid" },
+            "timestamp": { "type": "string", "format": "date-time" },
+            "project": { "type": "string", "minLength": 1 },
+            "source": { "type": "string", "minLength": 1 },
+            "type": {
+              "type": "string",
+              "enum": ["project_register", "doc_node", "doc_edge", "code_node", "code_edge", "bridge_edge"]
+            },
+            "content": { "type": "string", "minLength": 1 },
+            "context": { "type": "object" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "additionalProperties": false
+  }
+}

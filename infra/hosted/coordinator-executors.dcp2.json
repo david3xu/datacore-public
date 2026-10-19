@@ -1,0 +1,609 @@
+[
+  {
+    "executor_id": "codex-worker-gpt-6.1-sol",
+    "mode": "cli",
+    "target_agent": "codex-worker@gpt-6.1-sol",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "codex-worker-gpt-6-astra",
+    "mode": "cli",
+    "target_agent": "codex-worker@gpt-6-astra",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "codex-worker-gpt-6-sol",
+    "mode": "cli",
+    "target_agent": "codex-worker@gpt-6-sol",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "codex-worker-gpt-6-luna",
+    "mode": "cli",
+    "target_agent": "codex-worker@gpt-6-luna",
+    "dispatch_mode": "pull",
+    "is_default": true,
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "codex-review-gpt-6.1-sol",
+    "mode": "cli",
+    "target_agent": "codex-review@gpt-6.1-sol",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "codex-review-gpt-6-astra",
+    "mode": "cli",
+    "target_agent": "codex-review@gpt-6-astra",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "codex-review-gpt-6-sol",
+    "mode": "cli",
+    "target_agent": "codex-review@gpt-6-sol",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "codex-review-gpt-6-luna",
+    "mode": "cli",
+    "target_agent": "codex-review@gpt-6-luna",
+    "dispatch_mode": "pull",
+    "is_default": true,
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "agy-worker-gemini-3.8-flash-high",
+    "mode": "cli",
+    "target_agent": "agy@gemini-3.8-flash-high",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "agy-worker-gemini-3.7-flash-high",
+    "mode": "cli",
+    "target_agent": "agy@gemini-3.7-flash-high",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "agy-worker-gemini-3.6-flash-high",
+    "mode": "cli",
+    "target_agent": "agy@gemini-3.6-flash-high",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "agy-worker-gemini-3.1-pro-high",
+    "mode": "cli",
+    "target_agent": "agy@gemini-3.1-pro-high",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "agy-worker-claude-sonnet-4-6",
+    "mode": "cli",
+    "target_agent": "agy@claude-sonnet-4-6",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "agy-worker-claude-opus-4-6-thinking",
+    "mode": "cli",
+    "target_agent": "agy@claude-opus-4-6-thinking",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "agy-worker-gpt-oss-120b-medium",
+    "mode": "cli",
+    "target_agent": "agy@gpt-oss-120b-medium",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "implementation_worker"
+    ],
+    "phases": [
+      "implementation",
+      "rework"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "agy-review-gemini-3.8-flash-high",
+    "mode": "cli",
+    "target_agent": "agy-review@gemini-3.8-flash-high",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "agy-review-gemini-3.7-flash-high",
+    "mode": "cli",
+    "target_agent": "agy-review@gemini-3.7-flash-high",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "agy-review-gemini-3.6-flash-high",
+    "mode": "cli",
+    "target_agent": "agy-review@gemini-3.6-flash-high",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "agy-review-gemini-3.1-pro-high",
+    "mode": "cli",
+    "target_agent": "agy-review@gemini-3.1-pro-high",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "agy-review-claude-sonnet-4-6",
+    "mode": "cli",
+    "target_agent": "agy-review@claude-sonnet-4-6",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "agy-review-claude-opus-4-6-thinking",
+    "mode": "cli",
+    "target_agent": "agy-review@claude-opus-4-6-thinking",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  },
+  {
+    "executor_id": "agy-review-gpt-oss-120b-medium",
+    "mode": "cli",
+    "target_agent": "agy-review@gpt-oss-120b-medium",
+    "dispatch_mode": "pull",
+    "mcp_tool_bundles": [
+      "review_worker"
+    ],
+    "phases": [
+      "review"
+    ],
+    "command": [
+      "/bin/sh",
+      "/opt/datacore-platform/deploy/workers/ai-team/dispatch-via-host-bridge.sh"
+    ],
+    "env_allowlist": [
+      "DATACORE_RUNTIME_BEARER_TOKEN",
+      "DATACORE_WORKER_BRIDGE_TOKEN",
+      "DATACORE_WORKER_BRIDGE_URL",
+      "WORKER_RUNTIME_TOKEN",
+      "WORKER_RUNTIME_URL"
+    ],
+    "timeout_seconds": 30,
+    "retry_budget": 1,
+    "max_parallelism": 1,
+    "working_directory": "."
+  }
+]

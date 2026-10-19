@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/event-schemas/ledger_create.json",
+  "title": "Planning Ledger Create Event Input",
+  "type": "object",
+  "required": ["source", "type", "content", "context"],
+  "properties": {
+    "project": { "type": "string", "minLength": 1 },
+    "source": { "type": "string", "minLength": 1 },
+    "type": { "const": "ledger_create" },
+    "content": { "type": "string", "minLength": 1 },
+    "context": {
+      "allOf": [
+        { "$ref": "./_ledger-context.json" },
+        {
+          "type": "object",
+          "required": ["ledger_id", "revision", "ledger_status", "goal"],
+          "properties": {
+            "ledger_status": { "const": "open" }
+          }
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

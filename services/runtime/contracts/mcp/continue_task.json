@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/continue_task.json",
+  "title": "MCP tool: continue_task",
+  "name": "continue_task",
+  "description": "Front-door helper that attempts the next recommended continuation step for one task and wakes a worker only when Runtime says wake_worker is the valid next action.",
+  "input_schema": {
+    "type": "object",
+    "required": ["source", "task_id"],
+    "properties": {
+      "content": { "type": "string", "minLength": 1 },
+      "project": { "type": "string", "minLength": 1 },
+      "requested_assigned_to": { "type": "string", "minLength": 1 },
+      "source": { "type": "string", "minLength": 1 },
+      "task_id": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "blocked",
+      "front_door_action",
+      "task_id",
+      "workflow_failure_summary"
+    ],
+    "properties": {
+      "blocked": { "type": "boolean" },
+      "front_door_action": {
+        "type": "string",
+        "const": "continue_task"
+      },
+      "next_action_snapshot": { "type": ["object", "null"] },
+      "reason": { "type": ["string", "null"], "minLength": 1 },
+      "task_id": { "type": "string", "minLength": 1 },
+      "wake_result": { "type": ["object", "null"] },
+      "workflow_failure_summary": {
+        "type": ["object", "null"],
+        "required": ["category", "code", "detail", "next_step", "owner", "summary"],
+        "properties": {
+          "category": { "type": "string", "minLength": 1 },
+          "code": { "type": "string", "minLength": 1 },
+          "detail": { "type": "string", "minLength": 1 },
+          "next_step": { "type": "string", "minLength": 1 },
+          "owner": { "type": "string", "minLength": 1 },
+          "source_event_type": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  }
+}

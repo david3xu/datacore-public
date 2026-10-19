@@ -1,0 +1,215 @@
+/* ============================================================
+   MemoBridge — Colors & Type
+   Extracted from src/ui/*, src/popup/popup.html, docs/public/*
+   ============================================================ */
+
+/* Inter — bundled via Google Fonts for pixel-fidelity on Linux/Windows. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+:root {
+  /* ── Brand ──────────────────────────────────────────────── */
+  --mb-brand:           #6366f1;  /* indigo-500 — primary action, logo */
+  --mb-brand-strong:    #4f46e5;  /* indigo-600 — "auto" tab text, stronger emphasis */
+  --mb-brand-soft:      #e0e7ff;  /* indigo-100 — "auto" tab background */
+  --mb-brand-softer:    #c7d2fe;  /* indigo-200 — "auto" tab on-state */
+  --mb-brand-edge:      #e0e0ff;  /* tray/preview border */
+
+  --mb-violet:          #a78bfa;  /* violet-400 — manifest offer dot */
+  --mb-violet-soft:     #ede9fe;  /* violet-100 — prompt tab, AI source tag */
+  --mb-violet-muted:    #c4b5fd;  /* violet-300 — hint copy, arrow glyph */
+
+  /* ── Surfaces (light) ───────────────────────────────────── */
+  --mb-surface:         #ffffff;  /* tray + preview canvas */
+  --mb-surface-alt:     #fafafa;  /* search panel */
+  --mb-surface-muted:   #f9fafb;  /* preview context block, code inline bg */
+  --mb-surface-sunken:  #f3f4f6;  /* secondary button, manual source tag */
+  --mb-surface-hairline:#f0f0f0;  /* card separators */
+
+  /* ── Text ───────────────────────────────────────────────── */
+  --mb-fg:              #1f2937;  /* primary body */
+  --mb-fg-muted:        #374151;  /* round label text */
+  --mb-fg-soft:         #6b7280;  /* secondary / button neutral */
+  --mb-fg-meta:         #9ca3af;  /* timestamps, arrows, empty state */
+  --mb-fg-faint:        #e5e7eb;  /* borders on inputs + separators */
+
+  /* ── Semantic ───────────────────────────────────────────── */
+  --mb-success:         #22c55e;  /* live dot, "N memories included" */
+  --mb-toast-ok-bg:     #a6e3a1;  /* toast success (catppuccin green) */
+  --mb-toast-err-bg:    #f38ba8;  /* toast error (catppuccin pink)   */
+  --mb-toast-fg:        #1e1e2e;  /* toast text (catppuccin base)    */
+
+  /* ── Popup (dark — Catppuccin Mocha) ────────────────────── */
+  --mb-pop-bg:          #1e1e2e;  /* popup background */
+  --mb-pop-surface:     #313244;  /* popup input / status-row */
+  --mb-pop-border:      #45475a;  /* popup input border, secondary btn */
+  --mb-pop-fg:          #cdd6f4;  /* popup primary text */
+  --mb-pop-fg-soft:     #a6adc8;  /* popup labels */
+  --mb-pop-fg-faint:    #585b70;  /* popup hints, version */
+  --mb-pop-link:        #2563eb;  /* anchor on light privacy page */
+
+  /* ── Radii ──────────────────────────────────────────────── */
+  --mb-radius-xs:       4px;  /* source-tag pill, inline code */
+  --mb-radius-sm:       6px;  /* inputs, popup fields, small tabs */
+  --mb-radius-md:       8px;  /* buttons, preview block, toast */
+  --mb-radius-lg:       12px; /* tray, preview panel */
+  --mb-radius-xl:       20px; /* hero marketing card */
+  --mb-radius-icon:     28px; /* logo rounded square */
+
+  /* ── Shadows ────────────────────────────────────────────── */
+  --mb-shadow-tray:     0 4px 20px rgba(0, 0, 0, 0.12);
+  --mb-shadow-preview:  0 4px 24px rgba(0, 0, 0, 0.15);
+  --mb-shadow-toast:    0 2px 8px rgba(0, 0, 0, 0.20);
+  --mb-shadow-card:     0 15px 40px rgba(15, 17, 22, 0.06);
+
+  /* ── Spacing (from observed paddings) ───────────────────── */
+  --mb-space-1:         2px;
+  --mb-space-2:         4px;
+  --mb-space-3:         6px;
+  --mb-space-4:         8px;
+  --mb-space-5:         10px;
+  --mb-space-6:         12px;
+  --mb-space-7:         14px;
+  --mb-space-8:         16px;
+  --mb-space-9:         20px;
+  --mb-space-10:        24px;
+  --mb-space-12:        32px;
+
+  /* ── Z ──────────────────────────────────────────────────── */
+  --mb-z-tray:          99998;
+  --mb-z-preview:       99999;
+
+  /* ── Type primitives ────────────────────────────────────── */
+  --mb-font-ui:
+    "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont,
+    "Helvetica Neue", Arial, sans-serif;
+  --mb-font-ui-feature-settings: "cv11", "ss01", "ss03";
+  --mb-font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  /* Sizes — UI is deliberately compact (extension chrome). */
+  --mb-fs-9:            9px;   /* source-tag pill label */
+  --mb-fs-10:           10px;  /* round timestamp, arrow, hint */
+  --mb-fs-11:           11px;  /* tray header, status-row, labels */
+  --mb-fs-12:           12px;  /* card content, button, input */
+  --mb-fs-13:           13px;  /* preview user message, toast */
+  --mb-fs-15:           15px;  /* popup h2 */
+  --mb-fs-18:           18px;  /* marketing h3 ballpark */
+  --mb-fs-24:           24px;  /* marketing h2 ballpark */
+  --mb-fs-32:           32px;  /* marketing h1 ballpark */
+
+  --mb-lh-tight:        1.4;   /* card content */
+  --mb-lh-snug:         1.5;   /* hint, body copy */
+  --mb-lh-loose:        1.6;   /* inline code block, long-form */
+
+  --mb-fw-regular:      400;
+  --mb-fw-medium:       500;
+  --mb-fw-semibold:     600;
+  --mb-fw-bold:         700;
+}
+
+/* ============================================================
+   Semantic roles — apply these to elements and let the tokens
+   do the work. Scoped to .mb to keep out of host-page styles.
+   ============================================================ */
+
+.mb, .mb * { box-sizing: border-box; }
+
+.mb {
+  font-family: var(--mb-font-ui);
+  color: var(--mb-fg);
+  font-size: var(--mb-fs-12);
+  line-height: var(--mb-lh-snug);
+}
+
+/* Display / marketing scale — used in chrome-store-listing.html, privacy page */
+.mb-h1 {
+  font-size: var(--mb-fs-32);
+  font-weight: var(--mb-fw-bold);
+  line-height: 1.15;
+  margin: 0 0 .2em;
+  letter-spacing: -0.01em;
+}
+.mb-h2 {
+  font-size: var(--mb-fs-24);
+  font-weight: var(--mb-fw-semibold);
+  line-height: 1.25;
+  margin-top: 2em;
+  margin-bottom: .4em;
+}
+.mb-h3 {
+  font-size: var(--mb-fs-18);
+  font-weight: var(--mb-fw-semibold);
+  line-height: 1.3;
+  margin-top: 1.6em;
+  margin-bottom: .4em;
+}
+
+/* Popup h2 — the extension-popup level */
+.mb-popup-h {
+  font-size: var(--mb-fs-15);
+  font-weight: var(--mb-fw-semibold);
+  margin: 0 0 var(--mb-space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--mb-space-3);
+  color: var(--mb-pop-fg);
+}
+
+/* Tray brand wordmark */
+.mb-brand-word {
+  font-size: var(--mb-fs-11);
+  font-weight: var(--mb-fw-bold);
+  color: var(--mb-brand);
+}
+
+/* Tray secondary status copy ("· listening", "· searching…") */
+.mb-tray-status       { color: var(--mb-fg-meta); font-size: var(--mb-fs-11); }
+.mb-tray-status--busy { color: var(--mb-brand); }
+.mb-tray-status--ok   { color: var(--mb-success); }
+.mb-tray-status--tool { color: var(--mb-violet); }
+
+/* Labels, hints, microcopy */
+.mb-label { font-size: var(--mb-fs-11); color: var(--mb-pop-fg-soft); margin: var(--mb-space-5) 0 var(--mb-space-2); }
+.mb-hint  { font-size: var(--mb-fs-10); color: var(--mb-pop-fg-faint); line-height: var(--mb-lh-snug); }
+
+/* Body copy inside cards */
+.mb-card-body { font-size: var(--mb-fs-12); color: var(--mb-fg); line-height: var(--mb-lh-tight); }
+.mb-card-meta { font-size: var(--mb-fs-10); color: var(--mb-fg-meta); margin-top: var(--mb-space-1); }
+
+/* Button type */
+.mb-btn-label       { font-size: var(--mb-fs-12); font-weight: var(--mb-fw-medium); }
+.mb-btn-label--bold { font-weight: var(--mb-fw-semibold); }
+
+/* Code / monospaced — manifest offer, inline code in marketing */
+.mb-code {
+  font-family: var(--mb-font-mono);
+  font-size: var(--mb-fs-10);
+  line-height: var(--mb-lh-loose);
+  color: var(--mb-fg-meta);
+  background: var(--mb-surface-muted);
+  border-radius: var(--mb-radius-sm);
+  padding: 7px 10px;
+}
+
+.mb-code-inline {
+  font-family: var(--mb-font-mono);
+  font-size: 0.95em;
+  padding: 0.1em 0.3em;
+  border-radius: var(--mb-radius-xs);
+  background: rgba(15, 17, 22, 0.08);
+}
+
+/* Source-tag pill (tray rounds) */
+.mb-tag {
+  border-radius: var(--mb-radius-xs);
+  padding: 1px 5px;
+  font-size: var(--mb-fs-9);
+  font-weight: var(--mb-fw-bold);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.mb-tag--auto   { background: var(--mb-brand-soft);  color: var(--mb-brand-strong); }
+.mb-tag--ai     { background: var(--mb-violet-soft); color: var(--mb-brand); }
+.mb-tag--manual { background: var(--mb-surface-sunken); color: var(--mb-fg-soft); }

@@ -1,0 +1,9 @@
+services:
+  coordinator:
+    environment:
+      DATACORE_EXECUTOR_CONFIG_PATH: ${DATACORE_AI_TEAM_EXECUTOR_CONFIG_PATH:?DATACORE_AI_TEAM_EXECUTOR_CONFIG_PATH is required}
+      DATACORE_LEGACY_DISPATCH_DRY_RUN: "1"
+      DATACORE_LEGACY_OFFICE_ROOT: /legacy-office
+      DATACORE_COORDINATOR_PROJECT_SCOPE: ${DATACORE_PROOF_PROJECT:?DATACORE_PROOF_PROJECT is required}
+    volumes:
+      - ../../../datacore:/legacy-office:ro

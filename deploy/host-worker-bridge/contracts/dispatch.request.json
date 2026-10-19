@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "agent_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "external_session_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "project": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "session_dispatch_mode": {
+      "enum": [
+        "new_session",
+        "resumed"
+      ],
+      "type": "string"
+    },
+    "session_opened_at": {
+      "description": "Optional. ISO-8601 timestamp the worker session was originally opened (from Coordinator's session selector via DATACORE_SESSION_OPENED_AT). When set together with external_session_id, the bridge wrapper's cleanup trap emits a worker_session(state=closed) event on worker exit. Absent for new sessions; the worker prompt's session-capture step remains the only writer for the open event in that case.",
+      "format": "date-time",
+      "type": "string"
+    },
+    "summary": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "task_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "task_brief_event_id": {
+      "description": "Optional. ADR 0022 Phase B: the brief_event_id Coordinator saw active for this task at dispatch time (from warm_start). Surfaced in the worker prompt as TASK_BRIEF_EVENT_ID so worker audit can correlate. Stays a non-empty string so the synthetic 'synthetic:no-events:...' sentinel from TaskBriefService.pickBriefEventId is also valid.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "task_type": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "workspace": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "agent_id",
+    "project",
+    "task_id",
+    "summary"
+  ],
+  "type": "object"
+}

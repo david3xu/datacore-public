@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/http/worker-sessions-response.json",
+  "title": "HTTP response: worker sessions",
+  "type": "object",
+  "required": ["count", "project", "sessions"],
+  "properties": {
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sessions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "closed_at",
+          "event_id",
+          "external_session_id",
+          "last_resumed_at",
+          "last_used_at",
+          "opened_at",
+          "owner_agent",
+          "project",
+          "resume_supported",
+          "state",
+          "task_id",
+          "tool",
+          "updated_at"
+        ],
+        "properties": {
+          "closed_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "external_session_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "last_resumed_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "last_used_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "opened_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "owner_agent": {
+            "type": "string",
+            "minLength": 1
+          },
+          "project": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resume_supported": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": ["active", "closed", "stale"]
+          },
+          "task_id": {
+            "type": ["string", "null"]
+          },
+          "tool": {
+            "type": "string",
+            "minLength": 1
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

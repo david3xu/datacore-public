@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": [
+      "bun-types"
+    ],
+    "allowJs": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  },
+  "files": [
+    "basic-local-entry.ts",
+    "bootstrap-platform.ts",
+    "claude-desktop-config.ts",
+    "coordinator-cutover-report.ts",
+    "agent-trace-bundle.ts",
+    "cutover-audit-bundle.ts",
+    "doc-guards.ts",
+    "legacy-fallback-log.ts",
+    "mcp-launcher-probe.ts",
+    "operator-http.ts",
+    "phd-notion-sync.ts",
+    "platform-live-inventory.ts",
+    "product-doctor.ts",
+    "product-health-guards.ts",
+    "product-health.ts",
+    "ready1-disable-live-preflight.ts",
+    "ready1-live-snapshot.ts",
+    "ready1-observation.ts"
+  ]
+}

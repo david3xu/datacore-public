@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/prepare_execution_transition.json",
+  "title": "MCP tool: prepare_execution_transition",
+  "name": "prepare_execution_transition",
+  "description": "Front-door transition helper that checks whether a task is shape-ready for execution and only continues/wakes work when Runtime says the next valid step is wake_worker.",
+  "input_schema": {
+    "type": "object",
+    "required": ["source", "task_id"],
+    "properties": {
+      "content": { "type": "string", "minLength": 1 },
+      "project": { "type": "string", "minLength": 1 },
+      "requested_assigned_to": { "type": "string", "minLength": 1 },
+      "source": { "type": "string", "minLength": 1 },
+      "task_id": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "blocked",
+      "front_door_action",
+      "project",
+      "recommended_next_action",
+      "shape_ready",
+      "shape_snapshot",
+      "task_id",
+      "workflow_failure_summary"
+    ],
+    "properties": {
+      "blocked": { "type": "boolean" },
+      "continue_result": {
+        "type": ["object", "null"]
+      },
+      "front_door_action": {
+        "type": "string",
+        "const": "prepare_execution_transition"
+      },
+      "project": { "type": "string", "minLength": 1 },
+      "recommended_next_action": {
+        "type": ["object", "null"],
+        "required": ["action", "reason"],
+        "properties": {
+          "action": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      },
+      "shape_ready": { "type": "boolean" },
+      "shape_snapshot": {
+        "type": "object"
+      },
+      "task_id": { "type": "string", "minLength": 1 },
+      "workflow_failure_summary": {
+        "type": ["object", "null"],
+        "required": ["category", "code", "detail", "next_step", "owner", "summary"],
+        "properties": {
+          "category": { "type": "string", "minLength": 1 },
+          "code": { "type": "string", "minLength": 1 },
+          "detail": { "type": "string", "minLength": 1 },
+          "next_step": { "type": "string", "minLength": 1 },
+          "owner": { "type": "string", "minLength": 1 },
+          "source_event_type": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  }
+}

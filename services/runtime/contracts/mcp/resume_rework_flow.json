@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datacorehq.dev/contracts/mcp/resume_rework_flow.json",
+  "title": "MCP tool: resume_rework_flow",
+  "name": "resume_rework_flow",
+  "description": "Front-door transition helper that resumes an active rework loop by reusing review handoff context and execution-transition guidance, continuing execution only when Runtime says the next step is valid.",
+  "input_schema": {
+    "type": "object",
+    "required": ["source", "task_id"],
+    "properties": {
+      "content": { "type": "string", "minLength": 1 },
+      "project": { "type": "string", "minLength": 1 },
+      "requested_assigned_to": { "type": "string", "minLength": 1 },
+      "source": { "type": "string", "minLength": 1 },
+      "task_id": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "blocked",
+      "execution_transition",
+      "front_door_action",
+      "project",
+      "recommended_next_action",
+      "review_handoff",
+      "rework_active",
+      "rework_ready",
+      "rework_source_task_id",
+      "task_id",
+      "workflow_failure_summary"
+    ],
+    "properties": {
+      "blocked": { "type": "boolean" },
+      "execution_transition": {
+        "type": ["object", "null"]
+      },
+      "front_door_action": {
+        "type": "string",
+        "const": "resume_rework_flow"
+      },
+      "project": { "type": "string", "minLength": 1 },
+      "recommended_next_action": {
+        "type": ["object", "null"],
+        "required": ["action", "reason"],
+        "properties": {
+          "action": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      },
+      "review_handoff": {
+        "type": ["object", "null"]
+      },
+      "rework_active": { "type": "boolean" },
+      "rework_ready": { "type": "boolean" },
+      "rework_source_task_id": {
+        "type": ["string", "null"],
+        "minLength": 1
+      },
+      "task_id": { "type": "string", "minLength": 1 },
+      "workflow_failure_summary": {
+        "type": ["object", "null"],
+        "required": ["category", "code", "detail", "next_step", "owner", "summary"],
+        "properties": {
+          "category": { "type": "string", "minLength": 1 },
+          "code": { "type": "string", "minLength": 1 },
+          "detail": { "type": "string", "minLength": 1 },
+          "next_step": { "type": "string", "minLength": 1 },
+          "owner": { "type": "string", "minLength": 1 },
+          "source_event_type": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  }
+}
